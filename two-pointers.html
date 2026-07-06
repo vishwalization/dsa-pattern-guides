@@ -1,0 +1,1774 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mastering the Two Pointers Pattern in DSA with Python</title>
+<meta name="description" content="A premium, hands-on guide to the Two Pointers pattern in Data Structures & Algorithms with clean Python solutions, chain-of-thought reasoning, and an interactive visualizer." />
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- Tailwind CSS (Play CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          gh: {
+            bg:      '#0d1117',
+            surface: '#161b22',
+            text:    '#c9d1d9',
+            muted:   '#8b949e',
+            border:  '#30363d',
+            accent:  '#58a6ff',
+            success: '#3fb950',
+            warning: '#d29922',
+          },
+        },
+        fontFamily: {
+          sans: ['Inter', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+        },
+      },
+    },
+  };
+</script>
+
+<!-- Highlight.js (atom-one-dark) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+<style>
+  html { scroll-padding-top: 5rem; }
+  body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  ::selection { background: rgba(88, 166, 255, 0.30); color: #ffffff; }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: #0d1117; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* Code blocks */
+  .code-block { border: 1px solid #30363d; border-radius: 12px; overflow: hidden; background: #0d1117; box-shadow: 0 1px 0 rgba(0,0,0,.2); }
+  .code-header { display: flex; align-items: center; justify-content: space-between; padding: .55rem .9rem; border-bottom: 1px solid #30363d; background: #161b22; }
+  .code-dots { display: flex; gap: 6px; align-items: center; }
+  .code-dots span { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .code-lang { font-family: 'JetBrains Mono', monospace; font-size: .70rem; letter-spacing: .08em; text-transform: uppercase; color: #8b949e; }
+  .copy-btn { font-family: 'JetBrains Mono', monospace; font-size: .70rem; color: #8b949e; border: 1px solid #30363d; background: #0d1117; padding: .22rem .62rem; border-radius: 7px; cursor: pointer; transition: color .15s ease, border-color .15s ease, background .15s ease; }
+  .copy-btn:hover { color: #c9d1d9; border-color: #58a6ff; }
+  .copy-btn.copied { color: #3fb950; border-color: #3fb950; }
+  .code-block pre { margin: 0; overflow-x: auto; }
+  .code-block pre code.hljs { background: #0d1117 !important; padding: 1.05rem 1.15rem; font-family: 'JetBrains Mono', monospace; font-size: .855rem; line-height: 1.65; }
+
+  /* Pulsing pointer ring for the interactive demo */
+  @keyframes pulseRing {
+    0%   { box-shadow: 0 0 0 0 rgba(88,166,255,.55); }
+    70%  { box-shadow: 0 0 0 9px rgba(88,166,255,0); }
+    100% { box-shadow: 0 0 0 0 rgba(88,166,255,0); }
+  }
+  .float-slow { animation: floaty 4.5s ease-in-out infinite; }
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+  /* Gradient text */
+  .grad-text { background: linear-gradient(92deg, #58a6ff 0%, #3fb950 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Focus visibility for keyboard users */
+  a:focus-visible, button:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; border-radius: 6px; }
+
+  /* Subtle grid texture behind hero */
+  .grid-bg {
+    background-image: linear-gradient(#30363d 1px, transparent 1px), linear-gradient(90deg, #30363d 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 75%);
+            mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 20%, transparent 75%);
+    opacity: .22;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+</style>
+</head>
+
+<body class="bg-gh-bg text-gh-text font-sans antialiased" id="top">
+
+<!-- ============================ NAV ============================ -->
+<header class="sticky top-0 z-50 backdrop-blur-md bg-gh-bg/85 border-b border-gh-border">
+  <nav class="max-w-6xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2 font-mono text-sm font-semibold text-gh-text hover:text-white transition">
+      <span class="text-gh-accent">&lt;/&gt;</span> two&nbsp;pointers
+    </a>
+    <div class="hidden md:flex items-center gap-6 text-[13px] font-mono text-gh-muted">
+      <a href="#inspiration" class="hover:text-gh-accent transition">inspiration</a>
+      <a href="#patterns" class="hover:text-gh-accent transition">patterns</a>
+      <a href="#summary" class="hover:text-gh-accent transition">summary</a>
+      <a href="#practice" class="hover:text-gh-accent transition">practice</a>
+      <a href="#takeaways" class="hover:text-gh-accent transition">cheat&nbsp;sheet</a>
+    </div>
+    <a href="#patterns" class="md:hidden font-mono text-xs text-gh-accent border border-gh-border rounded-md px-2.5 py-1 hover:border-gh-accent transition">jump&nbsp;→</a>
+  </nav>
+</header>
+
+<!-- ============================ HERO ============================ -->
+<section class="relative overflow-hidden">
+  <div class="absolute inset-0 grid-bg pointer-events-none"></div>
+  <div class="relative max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-14 sm:pt-24 sm:pb-20 text-center">
+    <p class="font-mono text-xs sm:text-sm text-gh-muted tracking-widest mb-5">
+      <span class="text-gh-success">// </span>data structures &amp; algorithms · python
+    </p>
+    <h1 class="text-4xl sm:text-6xl font-extrabold leading-[1.05] tracking-tight">
+      Mastering the <span class="grad-text">Two Pointers</span><br class="hidden sm:block" /> Pattern
+    </h1>
+    <p class="mt-6 text-lg sm:text-xl text-gh-muted max-w-2xl mx-auto leading-relaxed">
+      Turn slow, brute-force <span class="font-mono text-gh-warning">O(n²)</span> solutions into elegant
+      <span class="font-mono text-gh-success">O(n)</span> ones — using nothing more than two indices and a clear line of reasoning.
+    </p>
+    <p class="mt-4 text-base text-gh-muted/90 max-w-2xl mx-auto">
+      You'll learn <span class="text-gh-text font-semibold">all six major sub-patterns</span>, the exact
+      <span class="text-gh-text font-semibold">recognition cues</span> that tell you when to reach for each one, and the
+      <span class="text-gh-text font-semibold">chain of thoughts</span> behind every LeetCode solution — plus a live, interactive visualizer.
+    </p>
+
+    <!-- Feature chips -->
+    <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <a href="#patterns" class="px-5 py-2.5 rounded-lg bg-gh-accent text-gh-bg font-semibold text-sm hover:brightness-110 transition shadow-lg shadow-gh-accent/20">Explore the patterns</a>
+      <a href="#demo" class="px-5 py-2.5 rounded-lg border border-gh-border text-gh-text font-medium text-sm hover:border-gh-accent hover:text-gh-accent transition">Try the visualizer</a>
+    </div>
+
+    <!-- Hero visual: converging pointers -->
+    <div class="mt-14 sm:mt-16 max-w-xl mx-auto">
+      <div class="rounded-2xl border border-gh-border bg-gh-surface/70 backdrop-blur px-4 sm:px-8 py-8">
+        <div class="flex items-end justify-center gap-2 sm:gap-3">
+          <!-- Left pointer column -->
+          <div class="flex flex-col items-center float-slow">
+            <span class="font-mono text-xs text-gh-success font-bold mb-1">left</span>
+            <span class="text-gh-success text-lg leading-none">▼</span>
+          </div>
+          <!-- boxes -->
+          <div class="flex gap-1.5 sm:gap-2">
+            <div class="w-9 h-9 sm:w-11 sm:h-11 grid place-items-center rounded-md border-2 border-gh-success/70 bg-gh-success/10 font-mono text-sm font-bold text-gh-success">2</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 grid place-items-center rounded-md border border-gh-border bg-gh-bg font-mono text-sm text-gh-muted">7</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 grid place-items-center rounded-md border border-gh-border bg-gh-bg font-mono text-sm text-gh-muted">11</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 grid place-items-center rounded-md border border-gh-border bg-gh-bg font-mono text-sm text-gh-muted">15</div>
+            <div class="w-9 h-9 sm:w-11 sm:h-11 grid place-items-center rounded-md border-2 border-gh-accent/70 bg-gh-accent/10 font-mono text-sm font-bold text-gh-accent">19</div>
+          </div>
+          <!-- Right pointer column -->
+          <div class="flex flex-col items-center float-slow" style="animation-delay:.6s">
+            <span class="font-mono text-xs text-gh-accent font-bold mb-1">right</span>
+            <span class="text-gh-accent text-lg leading-none">▼</span>
+          </div>
+        </div>
+        <p class="mt-6 font-mono text-xs text-gh-muted">
+          two indices, moving toward each other &mdash; <span class="text-gh-text">one pass, constant space</span>
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ INSPIRATION ============================ -->
+<section id="inspiration" class="max-w-5xl mx-auto px-4 sm:px-6 py-16 sm:py-20">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-3">// 00 · the big idea</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Why Two Pointers exists</h2>
+    <p class="mt-4 text-gh-muted text-lg max-w-3xl leading-relaxed">
+      Most array and string problems have an obvious &mdash; and slow &mdash; solution: try every pair.
+      The Two Pointers pattern is the disciplined way to <span class="text-gh-text">avoid re-examining work you've already ruled out</span>,
+      collapsing quadratic time into a single sweep.
+    </p>
+  </div>
+
+  <!-- Brute force vs two pointers -->
+  <div class="mt-10 grid md:grid-cols-2 gap-5 reveal">
+    <!-- Brute force -->
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-6">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-xl">🐌</span>
+        <h3 class="font-semibold text-lg">Brute force: check every pair</h3>
+      </div>
+      <p class="text-gh-muted text-sm leading-relaxed mb-4">
+        Two nested loops compare <span class="font-mono text-gh-text">every</span> element against
+        <span class="font-mono text-gh-text">every other</span> element. On an array of a million items that's a trillion comparisons.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python"># find a pair that sums to target
+for i in range(n):
+    for j in range(i + 1, n):
+        if a[i] + a[j] == target:
+            return (i, j)</code></pre>
+      </div>
+      <p class="mt-4 font-mono text-sm">
+        <span class="text-gh-muted">time</span> <span class="text-gh-warning font-bold">O(n²)</span>
+        <span class="text-gh-border mx-2">·</span>
+        <span class="text-gh-muted">space</span> <span class="text-gh-success font-bold">O(1)</span>
+      </p>
+    </div>
+
+    <!-- Two pointers -->
+    <div class="rounded-xl border border-gh-success/40 bg-gh-surface p-6 ring-1 ring-gh-success/10">
+      <div class="flex items-center gap-2 mb-3">
+        <span class="text-xl">⚡</span>
+        <h3 class="font-semibold text-lg">Two pointers: one smart sweep</h3>
+      </div>
+      <p class="text-gh-muted text-sm leading-relaxed mb-4">
+        On sorted data, one comparison tells you which side to move. Every step
+        <span class="text-gh-text">permanently eliminates</span> a whole set of pairs, so you never look back.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python"># same job, sorted array
+left, right = 0, n - 1
+while left &lt; right:
+    s = a[left] + a[right]
+    if s == target:  return (left, right)
+    if s &lt; target:   left += 1     # need more
+    else:            right -= 1    # need less</code></pre>
+      </div>
+      <p class="mt-4 font-mono text-sm">
+        <span class="text-gh-muted">time</span> <span class="text-gh-success font-bold">O(n)</span>
+        <span class="text-gh-border mx-2">·</span>
+        <span class="text-gh-muted">space</span> <span class="text-gh-success font-bold">O(1)</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Insight + analogy -->
+  <div class="mt-8 grid md:grid-cols-3 gap-5">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-6 reveal">
+      <h4 class="font-semibold mb-2 flex items-center gap-2"><span>🔑</span> The key insight</h4>
+      <p class="text-gh-muted text-sm leading-relaxed">
+        When data has <span class="text-gh-text">structure</span> (sorted order, a shared start, a fixed relationship),
+        the result of one comparison lets you discard many possibilities at once. You trade a nested loop for a single
+        rule about <em>which pointer to move next</em>.
+      </p>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-6 reveal">
+      <h4 class="font-semibold mb-2 flex items-center gap-2"><span>🍎</span> A real-world analogy</h4>
+      <p class="text-gh-muted text-sm leading-relaxed">
+        Picture a long shelf of books sorted by price and a target budget for two books. Start with the cheapest and the
+        priciest. Too expensive? Swap the pricey one for the next cheaper book. Too cheap? Upgrade the cheap one. You
+        <span class="text-gh-text">close in from both ends</span> instead of trying every combination.
+      </p>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-6 reveal">
+      <h4 class="font-semibold mb-2 flex items-center gap-2"><span>🔗</span> You already know it</h4>
+      <p class="text-gh-muted text-sm leading-relaxed">
+        The <span class="text-gh-text">merge step of Merge Sort</span> is two pointers: one index per sorted half, always
+        taking the smaller front element. Binary search, fast/slow cycle detection, and sliding windows are all members of
+        the same family.
+      </p>
+    </div>
+  </div>
+
+  <div class="mt-8 rounded-xl border-l-4 border-gh-accent bg-gh-accent/5 p-5 reveal">
+    <p class="text-sm sm:text-base leading-relaxed">
+      <span class="font-semibold text-gh-accent">The payoff:</span> most Two Pointers solutions run in
+      <span class="font-mono text-gh-success">O(n)</span> time and <span class="font-mono text-gh-success">O(1)</span> extra space.
+      You keep memory tiny <em>and</em> get a massive speed-up — a rare win-win in algorithm design.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ PATTERNS INTRO ============================ -->
+<section id="patterns" class="max-w-5xl mx-auto px-4 sm:px-6 pt-16 pb-4 text-center">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-3">// the six sub-patterns</p>
+    <h2 class="text-3xl sm:text-4xl font-bold tracking-tight">Every flavor of Two Pointers</h2>
+    <p class="mt-4 text-gh-muted max-w-2xl mx-auto leading-relaxed">
+      Same core idea, six recognizable shapes. Learn the cue for each and you'll know which one to reach for the moment you read the problem.
+    </p>
+  </div>
+</section>
+
+<!-- ============================ 01 · OPPOSITE ENDS ============================ -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// 01 · converging pointers</p>
+    <h3 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">↔️ Opposite Ends</h3>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">
+      Put one pointer at the <span class="text-gh-success font-semibold">start</span> and one at the
+      <span class="text-gh-accent font-semibold">end</span>, then walk them toward each other. On sorted data, each
+      comparison tells you exactly which side to move — so you shrink the search space one step at a time.
+    </p>
+    <p class="mt-3 text-gh-muted leading-relaxed max-w-3xl">
+      <span class="text-gh-text font-medium">Analogy:</span> tuning an old radio dial with two knobs — nudge one up or down
+      depending on whether you've overshot or undershot the station, closing in until it's exactly right.
+    </p>
+  </div>
+
+  <!-- cues + visual -->
+  <div class="mt-8 grid md:grid-cols-2 gap-5 reveal">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h4 class="font-mono text-sm text-gh-warning mb-3 flex items-center gap-2">🎯 recognition cues</h4>
+      <ul class="space-y-2.5 text-sm text-gh-muted">
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>The array (or string) is <span class="text-gh-text">sorted</span>, or can be sorted cheaply.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You need a <span class="text-gh-text">pair</span> (or triple) that meets a target sum, difference, or product.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You're comparing the <span class="text-gh-text">two ends</span> of a range — palindromes, reversing, matching.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You want to <span class="text-gh-text">maximize/minimize</span> something defined by two boundaries (area, distance).</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5 flex flex-col justify-center">
+      <p class="font-mono text-xs text-gh-muted mb-4 text-center">how the pointers move</p>
+      <div class="flex items-center justify-center gap-3">
+        <span class="font-mono text-xs text-gh-success font-bold">L&nbsp;→</span>
+        <div class="flex gap-1.5">
+          <div class="w-8 h-8 grid place-items-center rounded border-2 border-gh-success/70 bg-gh-success/10 font-mono text-xs text-gh-success">3</div>
+          <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">5</div>
+          <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">8</div>
+          <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">11</div>
+          <div class="w-8 h-8 grid place-items-center rounded border-2 border-gh-accent/70 bg-gh-accent/10 font-mono text-xs text-gh-accent">14</div>
+        </div>
+        <span class="font-mono text-xs text-gh-accent font-bold">←&nbsp;R</span>
+      </div>
+      <p class="mt-4 font-mono text-[11px] text-gh-muted text-center">they never pass each other — the loop ends when <span class="text-gh-text">left ≥ right</span></p>
+    </div>
+  </div>
+
+  <!-- ===== INTERACTIVE DEMO ===== -->
+  <div id="demo" class="mt-10 rounded-2xl border border-gh-accent/40 bg-gh-surface p-5 sm:p-7 ring-1 ring-gh-accent/10 reveal">
+    <div class="flex items-center justify-between flex-wrap gap-3 mb-1">
+      <h4 class="font-semibold text-lg flex items-center gap-2">🎮 Interactive: Two Sum on a sorted array</h4>
+      <span class="font-mono text-xs text-gh-muted">target = <span class="text-gh-warning font-bold" id="tp-target">9</span></span>
+    </div>
+    <p class="text-sm text-gh-muted mb-6">Step through the algorithm and watch <span class="text-gh-success font-semibold">left</span> and <span class="text-gh-accent font-semibold">right</span> converge. Each step explains <em>why</em> a pointer moves.</p>
+
+    <!-- array -->
+    <div id="tp-array" class="flex justify-center gap-1.5 sm:gap-3 overflow-x-auto pb-2"></div>
+
+    <!-- readouts -->
+    <div class="mt-6 grid sm:grid-cols-2 gap-4">
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4 text-center">
+        <p class="font-mono text-xs text-gh-muted mb-1">current sum</p>
+        <p class="font-mono text-2xl font-bold"><span id="tp-sum" class="text-gh-text">—</span> <span class="text-gh-muted text-base">vs 9</span></p>
+      </div>
+      <div id="tp-feedback" class="rounded-lg border border-gh-border bg-gh-bg p-4 flex items-center">
+        <p class="text-sm text-gh-muted">Press <span class="font-mono text-gh-accent">Next step</span> to begin.</p>
+      </div>
+    </div>
+
+    <!-- controls -->
+    <div class="mt-5 flex flex-wrap items-center gap-3">
+      <button id="tp-next" type="button" class="px-4 py-2 rounded-lg bg-gh-accent text-gh-bg font-semibold text-sm hover:brightness-110 transition">Next step ▸</button>
+      <button id="tp-auto" type="button" class="px-4 py-2 rounded-lg border border-gh-border text-gh-text font-medium text-sm hover:border-gh-accent hover:text-gh-accent transition">▶ Auto run</button>
+      <button id="tp-reset" type="button" class="px-4 py-2 rounded-lg border border-gh-border text-gh-muted font-medium text-sm hover:border-gh-text hover:text-gh-text transition">↺ Reset</button>
+      <span class="font-mono text-xs text-gh-muted ml-auto">step <span id="tp-step" class="text-gh-text">0</span> / <span id="tp-total" class="text-gh-text">0</span></span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 167 ===== -->
+  <div class="mt-10 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 167</span>
+        <h4 class="font-semibold">Two Sum II — Input Array Is Sorted</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-warning/15 text-gh-warning">Medium</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">
+        Given a <span class="text-gh-text">1-indexed, sorted</span> array of integers and a target, return the indices of the two numbers that add up to the target. Exactly one solution exists.
+      </p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Spot the signal.</span> The array is <em>sorted</em> and we need a <em>pair</em> summing to a target. "Sorted + pair" is the textbook converging-pointers cue.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Reject brute force.</span> Checking every pair is O(n²). Sorted order gives us more information than that — we should exploit it.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Set up the ends.</span> Place <span class="text-gh-success">left</span> on the smallest value (index 0) and <span class="text-gh-accent">right</span> on the largest (last index). Their sum is the current candidate.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Decide the move.</span> If the sum is too <em>small</em>, the only way to grow it is a bigger value, so move <span class="text-gh-success">left</span> up. If it's too <em>big</em>, move <span class="text-gh-accent">right</span> down. If it matches, you're done.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> The pointers never cross because we return the moment they match; output is 1-indexed, so add 1 to each index.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def twoSum(numbers, target):
+    left, right = 0, len(numbers) - 1
+
+    while left &lt; right:
+        s = numbers[left] + numbers[right]
+        if s == target:
+            return [left + 1, right + 1]   # 1-indexed answer
+        if s &lt; target:
+            left += 1                       # sum too small -&gt; grow it
+        else:
+            right -= 1                      # sum too big -&gt; shrink it
+
+    return []                              # problem guarantees a solution</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">
+          The single <span class="font-mono text-gh-text">while</span> loop runs until the pointers meet. Each iteration makes one comparison and moves exactly one pointer inward, so every element is visited at most once. Because the array is sorted, moving <span class="text-gh-success">left</span> up can only <em>increase</em> the sum and moving <span class="text-gh-accent">right</span> down can only <em>decrease</em> it — that's what makes each decision safe.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">one linear sweep; the two indices are the only extra memory.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 11 ===== -->
+  <div class="mt-6 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 11</span>
+        <h4 class="font-semibold">Container With Most Water</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-warning/15 text-gh-warning">Medium</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">
+        Each element of <span class="font-mono text-gh-text">height</span> is a vertical line. Pick two lines that, together with the x-axis, hold the <span class="text-gh-text">most water</span>. Area = width × the <em>shorter</em> of the two heights.
+      </p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Reframe the goal.</span> We're choosing <em>two positions</em> to maximize a value — a pair-optimization problem, which invites pointers at both ends.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Start widest.</span> Put <span class="text-gh-success">left</span> at 0 and <span class="text-gh-accent">right</span> at the end. This is the maximum possible <em>width</em>, so it's the natural starting candidate.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">The crucial insight.</span> Area is capped by the <em>shorter</em> line. Moving the <em>taller</em> line inward shrinks the width but can never lift that cap — so it can't help. Moving the <em>shorter</em> line is the only move that might find a taller wall.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Move greedily.</span> Compute the area, update the best, then step the pointer sitting on the shorter line inward. Repeat until they meet.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> If both lines are equal, moving either is fine. With fewer than two lines there's no container (the constraints rule that out).</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def maxArea(height):
+    left, right = 0, len(height) - 1
+    best = 0
+
+    while left &lt; right:
+        width = right - left
+        area = width * min(height[left], height[right])
+        best = max(best, area)
+
+        # move the pointer on the SHORTER line inward
+        if height[left] &lt; height[right]:
+            left += 1
+        else:
+            right -= 1
+
+    return best</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">
+          We track the best area seen so far. The <span class="font-mono text-gh-text">min(...)</span> captures the water-limiting height, and the greedy rule — always advance the shorter side — guarantees we never skip a better answer while still finishing in one pass.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">each pointer moves inward at most n times total.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 02 · FAST & SLOW ============================ -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// 02 · tortoise and hare</p>
+    <h3 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">🐢🐇 Fast &amp; Slow Pointers</h3>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">
+      Both pointers start together and move the <span class="text-gh-text">same direction</span>, but at
+      <span class="text-gh-text">different speeds</span> — slow takes one step, fast takes two. That speed gap reveals
+      structure you otherwise couldn't see, especially in linked lists where you can't jump to an index.
+    </p>
+    <p class="mt-3 text-gh-muted leading-relaxed max-w-3xl">
+      <span class="text-gh-text font-medium">Analogy:</span> two runners on a circular track. If the loop exists, the faster
+      runner eventually laps the slower one and they meet. If the track is straight, the fast runner simply reaches the finish first.
+    </p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5 reveal">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h4 class="font-mono text-sm text-gh-warning mb-3 flex items-center gap-2">🎯 recognition cues</h4>
+      <ul class="space-y-2.5 text-sm text-gh-muted">
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>A <span class="text-gh-text">linked list</span> where you must detect a <span class="text-gh-text">cycle</span> or prove it terminates.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>Find the <span class="text-gh-text">middle</span> node in a single pass without knowing the length.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>A sequence defined by repeatedly applying a function (Happy Number, Find the Duplicate).</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You need <span class="text-gh-text">O(1) space</span> and can't afford a visited-set.</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5 flex flex-col justify-center">
+      <p class="font-mono text-xs text-gh-muted mb-4 text-center">slow +1, fast +2</p>
+      <div class="flex items-center justify-center gap-1.5 overflow-x-auto">
+        <div class="flex flex-col items-center gap-1"><div class="w-9 h-9 grid place-items-center rounded-full border-2 border-gh-success/70 bg-gh-success/10 font-mono text-xs text-gh-success">A</div><span class="font-mono text-[10px] text-gh-success">🐢</span></div>
+        <span class="text-gh-border">→</span>
+        <div class="flex flex-col items-center gap-1"><div class="w-9 h-9 grid place-items-center rounded-full border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">B</div><span class="font-mono text-[10px] text-transparent">·</span></div>
+        <span class="text-gh-border">→</span>
+        <div class="flex flex-col items-center gap-1"><div class="w-9 h-9 grid place-items-center rounded-full border-2 border-gh-accent/70 bg-gh-accent/10 font-mono text-xs text-gh-accent">C</div><span class="font-mono text-[10px] text-gh-accent">🐇</span></div>
+        <span class="text-gh-border">→</span>
+        <div class="flex flex-col items-center gap-1"><div class="w-9 h-9 grid place-items-center rounded-full border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">D</div><span class="font-mono text-[10px] text-transparent">·</span></div>
+      </div>
+      <p class="mt-4 font-mono text-[11px] text-gh-muted text-center">after one step fast is already twice as far</p>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 141 ===== -->
+  <div class="mt-10 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 141</span>
+        <h4 class="font-semibold">Linked List Cycle</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-success/15 text-gh-success">Easy</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Return <span class="font-mono text-gh-text">True</span> if the linked list contains a cycle (some node's <span class="font-mono text-gh-text">next</span> points back to an earlier node), otherwise <span class="font-mono text-gh-text">False</span>.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Spot the signal.</span> A linked list plus the word "cycle" is the Floyd's tortoise-and-hare fingerprint.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Reject the easy answer.</span> A visited-set works but costs O(n) space. We can do it in O(1) with two speeds.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Why it works.</span> If there's a loop, each step the fast pointer closes the gap to the slow pointer by exactly one — so a collision is guaranteed. If there's no loop, fast runs off the end.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Set up and move.</span> Both start at the head; each iteration slow does +1 and fast does +2, then check whether they point to the same node.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> Guard the loop with <span class="font-mono text-gh-text">fast and fast.next</span> so the two-step hop never dereferences <span class="font-mono text-gh-text">None</span>; empty and single-node lists fall straight through to <span class="font-mono text-gh-text">False</span>.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python"># class ListNode: has .val and .next
+def hasCycle(head):
+    slow = fast = head
+
+    while fast and fast.next:      # can the hare take two steps?
+        slow = slow.next           # tortoise: +1
+        fast = fast.next.next      # hare: +2
+        if slow is fast:           # collided -&gt; a cycle exists
+            return True
+
+    return False                   # hare fell off the end -&gt; no cycle</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">We use <span class="font-mono text-gh-text">is</span> (identity), not <span class="font-mono text-gh-text">==</span>, because we're comparing whether the two pointers land on the exact same node. The loop condition checks both <span class="font-mono text-gh-text">fast</span> and <span class="font-mono text-gh-text">fast.next</span> so the double hop is always safe.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">no auxiliary data structure — just two pointers.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 876 ===== -->
+  <div class="mt-6 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 876</span>
+        <h4 class="font-semibold">Middle of the Linked List</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-success/15 text-gh-success">Easy</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Return the middle node. If there are two middle nodes (even length), return the <span class="text-gh-text">second</span> one.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">The naive way.</span> Count the nodes, then walk halfway again — two passes. We can do it in one.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Use the 2:1 ratio.</span> If fast covers twice the ground of slow, then when fast reaches the end, slow has covered exactly half — the middle.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Set up and move.</span> Start both at the head; advance slow by 1 and fast by 2 until fast (or fast.next) is <span class="font-mono text-gh-text">None</span>.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Even vs odd.</span> This exact loop condition naturally returns the <em>second</em> middle for even-length lists — precisely what the problem asks.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def middleNode(head):
+    slow = fast = head
+
+    while fast and fast.next:   # stop when the hare reaches the end
+        slow = slow.next        # +1
+        fast = fast.next.next   # +2
+
+    return slow                 # tortoise now sits on the middle</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">Same tortoise-and-hare skeleton as cycle detection — only the return changes. The distance invariant (fast = 2 × slow) does all the work; no counters, no second pass.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">one pass, two pointers.</span>
+      </div>
+
+      <div class="rounded-lg border-l-4 border-gh-warning bg-gh-warning/5 p-4">
+        <p class="text-sm text-gh-muted"><span class="text-gh-warning font-semibold">Level up →</span> <span class="text-gh-text">LeetCode 142 (Cycle II)</span> uses the same tool with a clever second phase: after slow and fast meet, reset one pointer to the head and step both by 1 — they reunite exactly at the cycle's entry point.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 03 · SLIDING WINDOW ============================ -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// 03 · same direction, variable width</p>
+    <h3 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">🪟 Sliding Window</h3>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">
+      Both pointers travel the <span class="text-gh-text">same direction</span> and bound a contiguous window.
+      <span class="text-gh-accent font-semibold">right</span> expands the window to include more; when a rule breaks,
+      <span class="text-gh-success font-semibold">left</span> shrinks it back to valid. The window <em>grows and shrinks</em> as it glides across the data.
+    </p>
+    <p class="mt-3 text-gh-muted leading-relaxed max-w-3xl">
+      <span class="text-gh-text font-medium">Analogy:</span> a train window as you ride past scenery — you keep sliding it along, widening
+      to take in more view and narrowing when the glare gets too bright, always keeping a valid picture in frame.
+    </p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5 reveal">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h4 class="font-mono text-sm text-gh-warning mb-3 flex items-center gap-2">🎯 recognition cues</h4>
+      <ul class="space-y-2.5 text-sm text-gh-muted">
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You want the <span class="text-gh-text">longest / shortest / best</span> <em>contiguous</em> subarray or substring.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>A constraint bounds the window: "at most K distinct", "sum ≥ target", "no repeats".</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>The phrase <span class="text-gh-text">"substring"</span> or <span class="text-gh-text">"subarray"</span> appears with a condition.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>A brute force would re-scan overlapping ranges you could reuse instead.</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5 flex flex-col justify-center">
+      <p class="font-mono text-xs text-gh-muted mb-4 text-center">window expands with right, shrinks with left</p>
+      <div class="flex items-center justify-center gap-1 overflow-x-auto">
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">a</div>
+        <div class="flex gap-1 px-1.5 py-1 rounded-lg border-2 border-dashed border-gh-accent/60 bg-gh-accent/5">
+          <div class="w-8 h-8 grid place-items-center rounded border border-gh-success/60 bg-gh-success/10 font-mono text-xs text-gh-success">b</div>
+          <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-text">c</div>
+          <div class="w-8 h-8 grid place-items-center rounded border border-gh-accent/60 bg-gh-accent/10 font-mono text-xs text-gh-accent">d</div>
+        </div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">e</div>
+      </div>
+      <div class="flex justify-center gap-24 mt-1"><span class="font-mono text-[10px] text-gh-success">L</span><span class="font-mono text-[10px] text-gh-accent">R</span></div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 3 ===== -->
+  <div class="mt-10 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 3</span>
+        <h4 class="font-semibold">Longest Substring Without Repeating Characters</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-warning/15 text-gh-warning">Medium</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Given a string, find the length of the longest substring with <span class="text-gh-text">no repeated characters</span>.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Spot the signal.</span> "Longest <em>substring</em>" (contiguous) with a validity rule ("no repeats") is a textbook variable-size sliding window.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Track the window's contents.</span> Keep a map of each character's most recent index so we can tell in O(1) whether a new character is already inside the window.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Expand with right.</span> Walk <span class="text-gh-accent">right</span> across the string, adding one character at a time.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Shrink with left.</span> If the new character was already seen <em>inside</em> the current window, jump <span class="text-gh-success">left</span> to just past its previous position — instantly restoring "no repeats".</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> The check <span class="font-mono text-gh-text">seen[ch] &gt;= left</span> matters — an old occurrence that's already left the window must be ignored so we never move <span class="text-gh-success">left</span> backward.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def lengthOfLongestSubstring(s):
+    seen = {}          # char -&gt; its most recent index
+    left = 0
+    best = 0
+
+    for right, ch in enumerate(s):
+        # if ch is inside the current window, shrink from the left
+        if ch in seen and seen[ch] &gt;= left:
+            left = seen[ch] + 1
+
+        seen[ch] = right
+        best = max(best, right - left + 1)
+
+    return best</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed"><span class="font-mono text-gh-text">right</span> is the <span class="font-mono text-gh-text">for</span>-loop cursor (the window's right edge); <span class="font-mono text-gh-text">left</span> only ever jumps forward. The window width is always <span class="font-mono text-gh-text">right - left + 1</span>, and we record the largest valid width we've seen.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(min(n, charset))</span>
+        <span class="text-xs text-gh-muted">each character is added once; the map holds the distinct characters.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 209 ===== -->
+  <div class="mt-6 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 209</span>
+        <h4 class="font-semibold">Minimum Size Subarray Sum</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-warning/15 text-gh-warning">Medium</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Given positive integers and a <span class="font-mono text-gh-text">target</span>, return the length of the <span class="text-gh-text">shortest</span> contiguous subarray whose sum is ≥ target (or 0 if none exists).</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Spot the signal.</span> "Shortest <em>contiguous</em> subarray" with a sum condition and <em>all-positive</em> numbers → sliding window (positivity is what makes growing/shrinking monotonic).</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Grow until valid.</span> Move <span class="text-gh-accent">right</span> and add to a running total until the window's sum reaches the target.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Shrink while still valid.</span> Once the sum qualifies, record the length, then move <span class="text-gh-success">left</span> inward to make it as small as possible while it still meets the target.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Why it's linear.</span> Each index is added once (by right) and removed at most once (by left), so both pointers together move about 2n times.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> Start <span class="font-mono text-gh-text">best</span> at infinity; if it never changes, no qualifying subarray exists, so return 0.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def minSubArrayLen(target, nums):
+    left = 0
+    total = 0
+    best = float('inf')
+
+    for right in range(len(nums)):
+        total += nums[right]                  # grow the window
+
+        while total &gt;= target:                # window is valid...
+            best = min(best, right - left + 1)  # record it
+            total -= nums[left]               # ...try to shrink it
+            left += 1
+
+    return best if best != float('inf') else 0</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">The inner <span class="font-mono text-gh-text">while</span> doesn't make this quadratic: across the whole run, <span class="text-gh-success">left</span> can only advance n times total. We shrink greedily the instant the window qualifies, always chasing the smallest valid length.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">only a running sum and two indices.</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 rounded-lg border-l-4 border-gh-accent bg-gh-accent/5 p-4 reveal">
+    <p class="text-sm text-gh-muted"><span class="text-gh-accent font-semibold">Note:</span> the sliding window is really Two Pointers moving the <em>same</em> direction with a validity rule. Some courses teach it as its own pattern — but the mechanics are pure two-pointer bookkeeping.</p>
+  </div>
+</section>
+
+<!-- ============================ 04 · MERGING TWO SORTED ============================ -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// 04 · one pointer per sequence</p>
+    <h3 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">🔀 Merging Two Sorted Structures</h3>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">
+      Here the two pointers live in <span class="text-gh-text">two different sequences</span> — one index each. At every step you
+      compare the two fronts and take the smaller. This is literally the <span class="text-gh-text">merge step of Merge Sort</span>,
+      the ancestor of the whole pattern.
+    </p>
+    <p class="mt-3 text-gh-muted leading-relaxed max-w-3xl">
+      <span class="text-gh-text font-medium">Analogy:</span> merging two sorted stacks of graded papers into one ordered pile — glance at the
+      top of each stack, take whichever name comes first alphabetically, repeat until both stacks are empty.
+    </p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5 reveal">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h4 class="font-mono text-sm text-gh-warning mb-3 flex items-center gap-2">🎯 recognition cues</h4>
+      <ul class="space-y-2.5 text-sm text-gh-muted">
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You're given <span class="text-gh-text">two (or more) sorted</span> arrays or lists to combine.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You need the result to stay sorted, or to find common / differing elements (intersection, union).</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>Comparing two sequences <span class="text-gh-text">position by position</span> as you advance through both.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>It's the merge phase of a divide-and-conquer algorithm.</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5 flex flex-col justify-center gap-3">
+      <p class="font-mono text-xs text-gh-muted text-center">take the smaller front, advance that pointer</p>
+      <div class="flex items-center justify-center gap-1.5">
+        <span class="font-mono text-[10px] text-gh-success w-3">i</span>
+        <div class="w-8 h-8 grid place-items-center rounded border-2 border-gh-success/70 bg-gh-success/10 font-mono text-xs text-gh-success">1</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">4</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">7</div>
+      </div>
+      <div class="flex items-center justify-center gap-1.5">
+        <span class="font-mono text-[10px] text-gh-accent w-3">j</span>
+        <div class="w-8 h-8 grid place-items-center rounded border-2 border-gh-accent/70 bg-gh-accent/10 font-mono text-xs text-gh-accent">2</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">5</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">8</div>
+      </div>
+      <p class="font-mono text-[11px] text-gh-muted text-center pt-1">merged → <span class="text-gh-text">1</span> …</p>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 88 ===== -->
+  <div class="mt-10 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 88</span>
+        <h4 class="font-semibold">Merge Sorted Array</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-success/15 text-gh-success">Easy</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Merge <span class="font-mono text-gh-text">nums2</span> (length n) into <span class="font-mono text-gh-text">nums1</span> (which has n extra empty slots at the end), keeping it sorted — <span class="text-gh-text">in place</span>.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Spot the trap.</span> Two sorted arrays scream "merge", but writing from the <em>front</em> of <span class="font-mono text-gh-text">nums1</span> would overwrite values we haven't placed yet.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Merge from the back.</span> The empty space is at the <em>end</em> of <span class="font-mono text-gh-text">nums1</span>. So fill from the largest value downward — that space is always safe to write into.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Three pointers.</span> <span class="font-mono text-gh-text">i</span> at the last real value of nums1, <span class="font-mono text-gh-text">j</span> at the last of nums2, <span class="font-mono text-gh-text">k</span> at the last slot to fill.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Place the bigger.</span> Compare nums1[i] and nums2[j], drop the larger into slot k, and step that pointer plus k backward.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge case.</span> Loop while <span class="font-mono text-gh-text">j &gt;= 0</span>. If nums1 empties first, remaining nums2 values still get copied; if nums2 empties first, nums1's values are already in place.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def merge(nums1, m, nums2, n):
+    i = m - 1          # last real value in nums1
+    j = n - 1          # last value in nums2
+    k = m + n - 1      # last slot to fill
+
+    while j &gt;= 0:                       # until nums2 is exhausted
+        if i &gt;= 0 and nums1[i] &gt; nums2[j]:
+            nums1[k] = nums1[i]        # nums1's value is bigger
+            i -= 1
+        else:
+            nums1[k] = nums2[j]        # take from nums2
+            j -= 1
+        k -= 1</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">Filling back-to-front is the whole trick — the slots we write to are exactly the ones we've already read from, so nothing gets clobbered. We only need to keep looping while nums2 has values left; anything remaining in nums1 is already correctly positioned.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(m + n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">every element is placed exactly once, no extra array.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 21 ===== -->
+  <div class="mt-6 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 21</span>
+        <h4 class="font-semibold">Merge Two Sorted Lists</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-success/15 text-gh-success">Easy</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Splice two sorted linked lists into one sorted list and return its head.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Same idea, linked form.</span> One pointer per list; repeatedly attach the smaller head to the output.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Use a dummy head.</span> A throwaway starter node removes the awkward special-case of choosing the very first element — we always just append to <span class="font-mono text-gh-text">tail</span>.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Compare and link.</span> While both lists have nodes, attach the smaller one and advance that list's pointer; move <span class="font-mono text-gh-text">tail</span> forward each time.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Attach the leftover.</span> When one list runs out, the other is already sorted — link it on in a single step instead of copying node by node.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Return.</span> The real head is <span class="font-mono text-gh-text">dummy.next</span>, skipping the placeholder.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def mergeTwoLists(list1, list2):
+    dummy = ListNode()     # placeholder to simplify the head
+    tail = dummy
+
+    while list1 and list2:
+        if list1.val &lt;= list2.val:
+            tail.next = list1
+            list1 = list1.next
+        else:
+            tail.next = list2
+            list2 = list2.next
+        tail = tail.next
+
+    tail.next = list1 or list2   # attach whatever remains
+    return dummy.next</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">We <em>relink</em> existing nodes rather than creating new ones, so no extra list memory is used. The <span class="font-mono text-gh-text">list1 or list2</span> trick appends the non-empty remainder in one move — Python returns the first truthy operand.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(m + n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">pointers only; nodes are reused in place.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ 05 · READER / WRITER ============================ -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// 05 · in-place rewriting</p>
+    <h3 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">✍️ Reader &amp; Writer Pointers</h3>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">
+      Two pointers move the same direction over one array: a fast <span class="text-gh-accent font-semibold">reader</span> scans every
+      element, while a slower <span class="text-gh-success font-semibold">writer</span> marks where the next <em>kept</em> element
+      belongs. It lets you filter or compact an array <span class="text-gh-text">in place</span>, with no extra memory.
+    </p>
+    <p class="mt-3 text-gh-muted leading-relaxed max-w-3xl">
+      <span class="text-gh-text font-medium">Analogy:</span> editing a guest list on paper. Your eyes (reader) scan every name; your pen
+      (writer) only advances when you copy a name you're keeping — leaving the rejected ones behind.
+    </p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5 reveal">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h4 class="font-mono text-sm text-gh-warning mb-3 flex items-center gap-2">🎯 recognition cues</h4>
+      <ul class="space-y-2.5 text-sm text-gh-muted">
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>"Remove", "move", or "dedupe" elements <span class="text-gh-text">in place</span> and return the new length.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You must keep the relative <span class="text-gh-text">order</span> of the surviving elements.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>O(1) extra space is required — no building a fresh output array.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>Partitioning or compacting: pushing zeros to the end, evens before odds, etc.</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5 flex flex-col justify-center gap-2">
+      <p class="font-mono text-xs text-gh-muted text-center mb-2">writer lags, keeping only survivors</p>
+      <div class="flex items-center justify-center gap-1">
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-success/60 bg-gh-success/10 font-mono text-xs text-gh-success">1</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">0</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-success/60 bg-gh-success/10 font-mono text-xs text-gh-success">3</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-accent/60 bg-gh-accent/10 font-mono text-xs text-gh-accent">0</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">5</div>
+      </div>
+      <div class="flex justify-center gap-[3.75rem] mt-1">
+        <span class="font-mono text-[10px] text-gh-success">✍ write</span>
+        <span class="font-mono text-[10px] text-gh-accent">👁 read</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 283 ===== -->
+  <div class="mt-10 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 283</span>
+        <h4 class="font-semibold">Move Zeroes</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-success/15 text-gh-success">Easy</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Move all <span class="font-mono text-gh-text">0</span>s to the end while keeping the non-zero elements in their original order — <span class="text-gh-text">in place</span>.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Reframe it.</span> "Move zeros to the end" = "compact all the non-zeros to the front, in order." The zeros fall into place on their own.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Two roles.</span> <span class="text-gh-accent">read</span> scans every index; <span class="text-gh-success">write</span> marks the slot where the next non-zero should land.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Swap on a hit.</span> When <span class="text-gh-accent">read</span> finds a non-zero, swap it into the <span class="text-gh-success">write</span> slot and advance <span class="text-gh-success">write</span>. Swapping (not just copying) naturally pushes a zero rightward.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Skip zeros.</span> When <span class="text-gh-accent">read</span> sees a zero, do nothing — leave <span class="text-gh-success">write</span> parked, ready for the next non-zero.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> All-zeros or no-zeros both work: <span class="text-gh-success">write</span> either never moves or moves in lockstep with <span class="text-gh-accent">read</span>.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def moveZeroes(nums):
+    write = 0                       # next slot for a non-zero
+
+    for read in range(len(nums)):
+        if nums[read] != 0:
+            # swap the non-zero forward; a zero drifts back
+            nums[write], nums[read] = nums[read], nums[write]
+            write += 1</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed"><span class="text-gh-success">write</span> always points at the first "unfinished" slot. Because we only advance it after placing a non-zero, everything before <span class="text-gh-success">write</span> is the compacted, in-order sequence of non-zeros, and everything after is zeros — exactly what we want.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">a single pass, edits happen in the original array.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 26 ===== -->
+  <div class="mt-6 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 26</span>
+        <h4 class="font-semibold">Remove Duplicates from Sorted Array</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-success/15 text-gh-success">Easy</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">The array is <span class="text-gh-text">sorted</span>. Remove duplicates in place so each value appears once, and return the count of unique values.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Use the sortedness.</span> In a sorted array, duplicates are always <em>adjacent</em>, so a new value is unique exactly when it differs from the last one we kept.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Reader/writer again.</span> <span class="text-gh-accent">read</span> scans; <span class="text-gh-success">write</span> marks where the next distinct value goes.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Seed it.</span> The first element is always unique, so start <span class="text-gh-success">write</span> at index 1 and <span class="text-gh-accent">read</span> from index 1.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Compare to the last kept.</span> If <span class="font-mono text-gh-text">nums[read]</span> differs from <span class="font-mono text-gh-text">nums[write - 1]</span>, it's new — copy it to <span class="text-gh-success">write</span> and advance.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Edge cases.</span> An empty array returns 0; a single element returns 1. <span class="text-gh-success">write</span> ends as the number of unique values.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def removeDuplicates(nums):
+    if not nums:
+        return 0
+
+    write = 1                          # first element is always kept
+    for read in range(1, len(nums)):
+        if nums[read] != nums[write - 1]:   # a new distinct value
+            nums[write] = nums[read]
+            write += 1
+
+    return write                       # count of unique elements</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">Comparing against <span class="font-mono text-gh-text">nums[write - 1]</span> — the last value we committed — is what makes this correct in a single pass. Everything left of <span class="text-gh-success">write</span> is the deduplicated prefix; the caller ignores whatever remains beyond it.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">one sweep; overwrites happen in place.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SUB-PATTERN 06: EXPAND AROUND CENTER ==================== -->
+<section class="max-w-5xl mx-auto px-4 sm:px-6 py-12 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// 06 · pointers that diverge</p>
+    <h3 class="text-2xl sm:text-3xl font-bold flex items-center gap-3">🪞 Expand Around Center</h3>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">
+      The looser cousin of the family. Instead of starting at the ends and moving <em>in</em>, the two pointers start
+      <span class="text-gh-text">together at a center</span> and push <span class="text-gh-accent font-semibold">outward</span> in
+      opposite directions, growing a palindrome as long as the characters on both sides keep matching.
+    </p>
+    <p class="mt-3 text-gh-muted leading-relaxed max-w-3xl">
+      <span class="text-gh-text font-medium">Analogy:</span> a mirror. Stand at the middle of a word and step left and right at
+      the same pace — as long as what you see on the left mirrors the right, you're still inside a palindrome. The moment they
+      differ, you've found its edge.
+    </p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5 reveal">
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h4 class="font-mono text-sm text-gh-warning mb-3 flex items-center gap-2">🎯 recognition cues</h4>
+      <ul class="space-y-2.5 text-sm text-gh-muted">
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>The problem is about <span class="text-gh-text">palindromes</span> — finding, counting, or measuring the longest one.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You need every substring's symmetry, and brute-forcing all O(n²) substrings then checking each is too slow.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>Symmetry radiates from a middle point — the answer is defined by a <span class="text-gh-text">center</span>, not by two ends.</span></li>
+        <li class="flex gap-2"><span class="text-gh-success mt-0.5">▸</span><span>You must handle <span class="text-gh-text">both</span> odd-length (single-char center) and even-length (between two chars) cases.</span></li>
+      </ul>
+    </div>
+    <div class="rounded-xl border border-gh-border bg-gh-surface p-5 flex flex-col justify-center gap-3">
+      <p class="font-mono text-xs text-gh-muted text-center">pointers start at the center, push outward</p>
+      <div class="flex items-center justify-center gap-1">
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">b</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-success/60 bg-gh-success/10 font-mono text-xs text-gh-success">a</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-warning/70 bg-gh-warning/10 font-mono text-xs text-gh-warning">c</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-success/60 bg-gh-success/10 font-mono text-xs text-gh-success">a</div>
+        <div class="w-8 h-8 grid place-items-center rounded border border-gh-border bg-gh-bg font-mono text-xs text-gh-muted">b</div>
+      </div>
+      <div class="flex items-center justify-center gap-1 font-mono text-[10px] text-gh-accent">
+        <span class="w-8 text-center">←</span>
+        <span class="w-8 text-center text-gh-success">L</span>
+        <span class="w-8 text-center text-gh-warning">center</span>
+        <span class="w-8 text-center text-gh-success">R</span>
+        <span class="w-8 text-center">→</span>
+      </div>
+      <p class="font-mono text-[10px] text-gh-muted text-center">matching pairs extend the palindrome</p>
+    </div>
+  </div>
+
+  <div class="mt-6 rounded-lg border border-gh-accent/25 bg-gh-accent/5 p-4 reveal">
+    <p class="text-sm text-gh-muted leading-relaxed"><span class="font-mono text-xs text-gh-accent">note</span> &nbsp;This is the most relaxed member of the two-pointer family — the pointers <span class="text-gh-text">diverge</span> instead of converge, and you run the expansion from <span class="text-gh-text">every</span> possible center. It still counts: two indices, moving in a coordinated way, using O(1) space.</p>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 5 ===== -->
+  <div class="mt-10 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 5</span>
+        <h4 class="font-semibold">Longest Palindromic Substring</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-warning/15 text-gh-warning">Medium</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Given a string <span class="font-mono text-gh-text">s</span>, return the longest contiguous substring that reads the same forwards and backwards.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Flip the perspective.</span> Every palindrome has a center. Rather than testing all O(n²) substrings, fix a center and grow outward — the palindrome reveals itself as far as symmetry holds.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Two kinds of centers.</span> Odd-length palindromes (like <span class="font-mono text-gh-text">aba</span>) center on a single character; even-length ones (like <span class="font-mono text-gh-text">abba</span>) center between two characters. So there are <span class="text-gh-text">2n − 1</span> possible centers.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Expand with two pointers.</span> From a center, set <span class="text-gh-success">left</span> and <span class="text-gh-accent">right</span> and step them apart while they stay in bounds and <span class="font-mono text-gh-text">s[left] == s[right]</span>.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Mind the overshoot.</span> The loop stops one step <em>past</em> the valid palindrome, so the true bounds are <span class="font-mono text-gh-text">left + 1</span> and <span class="font-mono text-gh-text">right - 1</span>.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">5</span><span><span class="text-gh-text font-medium">Track the best.</span> Run the expansion for both center types at every index, keeping the longest span seen.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def longestPalindrome(s):
+    if not s:
+        return ""
+
+    start, end = 0, 0                       # bounds of the best palindrome
+
+    def expand(left, right):
+        # widen while the mirror still holds
+        while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+            left -= 1
+            right += 1
+        # loop overshot by one on each side
+        return left + 1, right - 1
+
+    for i in range(len(s)):
+        l1, r1 = expand(i, i)              # odd-length center (one char)
+        if r1 - l1 &gt; end - start:
+            start, end = l1, r1
+
+        l2, r2 = expand(i, i + 1)          # even-length center (between chars)
+        if r2 - l2 &gt; end - start:
+            start, end = l2, r2
+
+    return s[start:end + 1]</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">The <span class="font-mono text-gh-text">expand</span> helper is the two-pointer core: it takes a starting center and returns the widest palindrome bounds around it. Calling it with <span class="font-mono text-gh-text">(i, i)</span> handles odd centers and <span class="font-mono text-gh-text">(i, i + 1)</span> handles even ones, so a single helper covers both shapes cleanly.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n²)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">n centers, each expanding up to n; only a few indices stored.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 647 ===== -->
+  <div class="mt-6 rounded-xl border border-gh-border bg-gh-surface overflow-hidden reveal">
+    <div class="px-5 py-4 border-b border-gh-border flex items-center justify-between flex-wrap gap-2">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span class="font-mono text-xs bg-gh-accent/15 text-gh-accent px-2 py-1 rounded">LeetCode 647</span>
+        <h4 class="font-semibold">Palindromic Substrings</h4>
+      </div>
+      <span class="font-mono text-xs px-2 py-1 rounded bg-gh-warning/15 text-gh-warning">Medium</span>
+    </div>
+    <div class="p-5 space-y-5">
+      <p class="text-sm text-gh-muted leading-relaxed">Count how many substrings of <span class="font-mono text-gh-text">s</span> are palindromes. Single characters count, and different positions count separately even if the text is identical.</p>
+
+      <div class="rounded-lg border border-gh-border bg-gh-bg p-4">
+        <p class="font-mono text-xs text-gh-success mb-3">🧠 chain of thoughts</p>
+        <ol class="space-y-2.5 text-sm text-gh-muted">
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">1</span><span><span class="text-gh-text font-medium">Same engine, new goal.</span> This is the previous problem's twin — instead of the <em>longest</em> palindrome, we want the <em>count</em> of them. The expand-around-center machinery carries straight over.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">2</span><span><span class="text-gh-text font-medium">Every match is a palindrome.</span> Each time the two pointers successfully match one more pair as they expand, that wider span is itself a distinct palindrome — so count it.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">3</span><span><span class="text-gh-text font-medium">Count during expansion.</span> Let <span class="font-mono text-gh-text">expand</span> return how many palindromes it found while widening from that center, incrementing a counter on each successful match.</span></li>
+          <li class="flex gap-3"><span class="font-mono text-gh-accent text-xs mt-0.5 shrink-0">4</span><span><span class="text-gh-text font-medium">Both centers, every index.</span> Sum the odd-center and even-center counts across all positions for the grand total.</span></li>
+        </ol>
+      </div>
+
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dots"><span style="background:#f85149"></span><span style="background:#d29922"></span><span style="background:#3fb950"></span></div>
+          <span class="code-lang">python</span>
+        </div>
+<pre><code class="language-python">def countSubstrings(s):
+    count = 0
+
+    def expand(left, right):
+        found = 0
+        # each successful match is one more palindrome
+        while left &gt;= 0 and right &lt; len(s) and s[left] == s[right]:
+            found += 1
+            left -= 1
+            right += 1
+        return found
+
+    for i in range(len(s)):
+        count += expand(i, i)         # odd-length centers
+        count += expand(i, i + 1)     # even-length centers
+
+    return count</code></pre>
+      </div>
+
+      <div>
+        <p class="font-mono text-xs text-gh-muted mb-2">// how the code works</p>
+        <p class="text-sm text-gh-muted leading-relaxed">The only change from LC 5 is what <span class="font-mono text-gh-text">expand</span> returns: a running tally instead of bounds. Every iteration of the <span class="text-gh-text">while</span> loop confirms a longer palindrome centered at the same spot, so incrementing <span class="font-mono text-gh-text">found</span> inside the loop counts them all.</p>
+      </div>
+
+      <div class="flex flex-wrap gap-3 items-center">
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-success/10 text-gh-success border border-gh-success/30">⏱ Time — O(n²)</span>
+        <span class="font-mono text-xs px-3 py-1.5 rounded-md bg-gh-accent/10 text-gh-accent border border-gh-accent/30">💾 Space — O(1)</span>
+        <span class="text-xs text-gh-muted">same expansion work; just a counter carried along.</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== SUMMARY TABLE ==================== -->
+<section id="summary" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// the whole map on one screen</p>
+    <h2 class="text-3xl sm:text-4xl font-bold">Summary Table</h2>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">All six shapes side by side. When you meet a new problem, scan the <span class="text-gh-text">recognition cues</span> column to spot which variant fits.</p>
+  </div>
+
+  <div class="mt-8 reveal overflow-x-auto rounded-xl border border-gh-border">
+    <table class="w-full border-collapse text-sm min-w-[880px]">
+      <thead>
+        <tr class="bg-gh-surface text-left">
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border whitespace-nowrap">Sub-Pattern</th>
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border whitespace-nowrap">Pointer Movement</th>
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border whitespace-nowrap">Typical Structure</th>
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border whitespace-nowrap">Time</th>
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border whitespace-nowrap">Space</th>
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border">Key Recognition Cues</th>
+          <th class="px-4 py-3 font-mono text-xs text-gh-accent font-semibold border-b border-gh-border whitespace-nowrap">Classic Examples</th>
+        </tr>
+      </thead>
+      <tbody class="text-gh-muted">
+        <tr class="border-b border-gh-border hover:bg-gh-surface/60 transition-colors">
+          <td class="px-4 py-4 align-top"><span class="text-gh-text font-medium">↔️ Opposite Ends</span></td>
+          <td class="px-4 py-4 align-top">Both ends → converge inward</td>
+          <td class="px-4 py-4 align-top">Sorted array / string</td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-success">O(n)</span></td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-accent">O(1)</span></td>
+          <td class="px-4 py-4 align-top">Sorted input; find a pair/triplet; target sum; "two/three numbers that…"</td>
+          <td class="px-4 py-4 align-top font-mono text-xs">LC 167, LC 11, LC 15</td>
+        </tr>
+        <tr class="border-b border-gh-border hover:bg-gh-surface/60 transition-colors">
+          <td class="px-4 py-4 align-top"><span class="text-gh-text font-medium">🐢 Fast &amp; Slow</span></td>
+          <td class="px-4 py-4 align-top">Same start, different speeds</td>
+          <td class="px-4 py-4 align-top">Linked list / cyclic sequence</td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-success">O(n)</span></td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-accent">O(1)</span></td>
+          <td class="px-4 py-4 align-top">Detect a cycle; find the middle; nth-from-end; no extra space allowed</td>
+          <td class="px-4 py-4 align-top font-mono text-xs">LC 141, LC 876, LC 142</td>
+        </tr>
+        <tr class="border-b border-gh-border hover:bg-gh-surface/60 transition-colors">
+          <td class="px-4 py-4 align-top"><span class="text-gh-text font-medium">🪟 Sliding Window</span></td>
+          <td class="px-4 py-4 align-top">Same direction; window grows/shrinks</td>
+          <td class="px-4 py-4 align-top">Array / string</td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-success">O(n)</span></td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-accent">O(1)&ndash;O(k)</span></td>
+          <td class="px-4 py-4 align-top">Contiguous subarray/substring; "longest/shortest/at most K"; running constraint</td>
+          <td class="px-4 py-4 align-top font-mono text-xs">LC 3, LC 209, LC 76</td>
+        </tr>
+        <tr class="border-b border-gh-border hover:bg-gh-surface/60 transition-colors">
+          <td class="px-4 py-4 align-top"><span class="text-gh-text font-medium">🔀 Merging Two</span></td>
+          <td class="px-4 py-4 align-top">One pointer per sequence, in parallel</td>
+          <td class="px-4 py-4 align-top">Two sorted arrays / lists</td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-success">O(n+m)</span></td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-accent">O(1)*</span></td>
+          <td class="px-4 py-4 align-top">Two sorted inputs; merge/compare/intersect; combine in order</td>
+          <td class="px-4 py-4 align-top font-mono text-xs">LC 88, LC 21, LC 349</td>
+        </tr>
+        <tr class="border-b border-gh-border hover:bg-gh-surface/60 transition-colors">
+          <td class="px-4 py-4 align-top"><span class="text-gh-text font-medium">✍️ Reader/Writer</span></td>
+          <td class="px-4 py-4 align-top">Same direction; writer lags reader</td>
+          <td class="px-4 py-4 align-top">Array (in place)</td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-success">O(n)</span></td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-accent">O(1)</span></td>
+          <td class="px-4 py-4 align-top">Remove/move/dedupe in place; return new length; keep order; O(1) space</td>
+          <td class="px-4 py-4 align-top font-mono text-xs">LC 283, LC 26, LC 27</td>
+        </tr>
+        <tr class="hover:bg-gh-surface/60 transition-colors">
+          <td class="px-4 py-4 align-top"><span class="text-gh-text font-medium">🪞 Expand Center</span></td>
+          <td class="px-4 py-4 align-top">Start together → diverge outward</td>
+          <td class="px-4 py-4 align-top">String</td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-warning">O(n²)</span></td>
+          <td class="px-4 py-4 align-top"><span class="font-mono text-gh-accent">O(1)</span></td>
+          <td class="px-4 py-4 align-top">Palindromes; symmetry from a middle; longest/count palindromic substrings</td>
+          <td class="px-4 py-4 align-top font-mono text-xs">LC 5, LC 647, LC 680</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="mt-3 text-xs text-gh-muted font-mono reveal">* O(1) for arrays merged in place; linked-list merges reuse existing nodes. Sliding-window space depends on what the window tracks.</p>
+</section>
+
+<!-- ==================== PRACTICE PROBLEMS ==================== -->
+<section id="practice" class="max-w-6xl mx-auto px-4 sm:px-6 py-16 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// reps build intuition</p>
+    <h2 class="text-3xl sm:text-4xl font-bold">Practice Problems</h2>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">Grouped by sub-pattern so you can drill one shape at a time. Start with the Easy ones to lock in the mechanics, then push into Medium and Hard. Every link opens on LeetCode.</p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5">
+
+    <!-- Opposite Ends -->
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h3 class="font-semibold flex items-center gap-2 mb-4">↔️ Opposite Ends</h3>
+      <ul class="space-y-2">
+        <li><a href="https://leetcode.com/problems/valid-palindrome/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">125. Valid Palindrome</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">167. Two Sum II — Sorted</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/3sum/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">15. 3Sum</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/container-with-most-water/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">11. Container With Most Water</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/trapping-rain-water/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">42. Trapping Rain Water</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#f85149]/15 text-[#f85149] shrink-0">Hard</span></a></li>
+      </ul>
+    </div>
+
+    <!-- Fast & Slow -->
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h3 class="font-semibold flex items-center gap-2 mb-4">🐢 Fast &amp; Slow</h3>
+      <ul class="space-y-2">
+        <li><a href="https://leetcode.com/problems/linked-list-cycle/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">141. Linked List Cycle</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/middle-of-the-linked-list/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">876. Middle of the Linked List</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/happy-number/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">202. Happy Number</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/linked-list-cycle-ii/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">142. Linked List Cycle II</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/find-the-duplicate-number/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">287. Find the Duplicate Number</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+      </ul>
+    </div>
+
+    <!-- Sliding Window -->
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h3 class="font-semibold flex items-center gap-2 mb-4">🪟 Sliding Window</h3>
+      <ul class="space-y-2">
+        <li><a href="https://leetcode.com/problems/minimum-size-subarray-sum/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">209. Minimum Size Subarray Sum</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">3. Longest Substring Without Repeating</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/longest-repeating-character-replacement/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">424. Longest Repeating Char Replacement</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/permutation-in-string/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">567. Permutation in String</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/minimum-window-substring/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">76. Minimum Window Substring</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-[#f85149]/15 text-[#f85149] shrink-0">Hard</span></a></li>
+      </ul>
+    </div>
+
+    <!-- Merging Two Sorted -->
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h3 class="font-semibold flex items-center gap-2 mb-4">🔀 Merging Two Sorted</h3>
+      <ul class="space-y-2">
+        <li><a href="https://leetcode.com/problems/merge-sorted-array/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">88. Merge Sorted Array</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/merge-two-sorted-lists/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">21. Merge Two Sorted Lists</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/squares-of-a-sorted-array/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">977. Squares of a Sorted Array</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/intersection-of-two-arrays-ii/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">350. Intersection of Two Arrays II</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/interval-list-intersections/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">986. Interval List Intersections</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+      </ul>
+    </div>
+
+    <!-- Reader/Writer -->
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h3 class="font-semibold flex items-center gap-2 mb-4">✍️ Reader / Writer</h3>
+      <ul class="space-y-2">
+        <li><a href="https://leetcode.com/problems/move-zeroes/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">283. Move Zeroes</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">26. Remove Duplicates from Sorted Array</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/remove-element/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">27. Remove Element</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/sort-colors/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">75. Sort Colors</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/remove-duplicates-from-sorted-array-ii/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">80. Remove Duplicates II</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+      </ul>
+    </div>
+
+    <!-- Expand Around Center -->
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-5">
+      <h3 class="font-semibold flex items-center gap-2 mb-4">🪞 Expand Around Center</h3>
+      <ul class="space-y-2">
+        <li><a href="https://leetcode.com/problems/valid-palindrome-ii/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">680. Valid Palindrome II</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-success/15 text-gh-success shrink-0">Easy</span></a></li>
+        <li><a href="https://leetcode.com/problems/longest-palindromic-substring/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">5. Longest Palindromic Substring</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+        <li><a href="https://leetcode.com/problems/palindromic-substrings/" target="_blank" rel="noopener" class="group flex items-center justify-between gap-3 rounded-lg border border-gh-border bg-gh-bg px-3 py-2 hover:border-gh-accent/50 transition-colors"><span class="text-sm text-gh-text group-hover:text-gh-accent transition-colors">647. Palindromic Substrings</span><span class="font-mono text-[10px] px-2 py-0.5 rounded bg-gh-warning/15 text-gh-warning shrink-0">Medium</span></a></li>
+      </ul>
+      <div class="mt-4 rounded-lg border border-gh-accent/25 bg-gh-accent/5 px-3 py-2.5">
+        <p class="text-xs text-gh-muted leading-relaxed"><span class="font-mono text-gh-accent">tip</span> &nbsp;Also revisit <span class="text-gh-text">125. Valid Palindrome</span> — it uses the opposite-ends style to <em>verify</em> a palindrome, a nice contrast to expanding from the center to <em>build</em> one.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ==================== KEY TAKEAWAYS ==================== -->
+<section id="takeaways" class="max-w-5xl mx-auto px-4 sm:px-6 py-16 border-t border-gh-border">
+  <div class="reveal">
+    <p class="font-mono text-xs text-gh-accent tracking-widest mb-2">// print this, pin it</p>
+    <h2 class="text-3xl sm:text-4xl font-bold">Key Takeaways</h2>
+    <p class="mt-4 text-gh-muted leading-relaxed max-w-3xl">The whole pattern, distilled to what you actually need at recall time.</p>
+  </div>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-5">
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-6">
+      <h3 class="font-semibold text-gh-success flex items-center gap-2 mb-4">💡 The core idea</h3>
+      <ul class="space-y-3 text-sm text-gh-muted">
+        <li class="flex gap-2.5"><span class="text-gh-success mt-0.5">✓</span><span>Two indices moving with intent replace a nested loop, cutting <span class="font-mono text-gh-warning">O(n²)</span> down to <span class="font-mono text-gh-success">O(n)</span> — usually with <span class="font-mono text-gh-accent">O(1)</span> extra space.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-success mt-0.5">✓</span><span>It works when the data has <span class="text-gh-text">structure you can exploit</span>: sortedness, a target relationship, or a monotonic trend as pointers move.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-success mt-0.5">✓</span><span>Each move must let you <span class="text-gh-text">safely discard</span> possibilities — that's why moving the correct pointer matters.</span></li>
+      </ul>
+    </div>
+
+    <div class="reveal rounded-xl border border-gh-border bg-gh-surface p-6">
+      <h3 class="font-semibold text-gh-accent flex items-center gap-2 mb-4">🧭 Which shape is it?</h3>
+      <ul class="space-y-3 text-sm text-gh-muted">
+        <li class="flex gap-2.5"><span class="text-gh-accent mt-0.5 font-mono text-xs">↔</span><span><span class="text-gh-text">Sorted array + find a pair/sum?</span> → Opposite ends, converge.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-accent mt-0.5 font-mono text-xs">🐢</span><span><span class="text-gh-text">Linked list, cycle, or middle?</span> → Fast &amp; slow.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-accent mt-0.5 font-mono text-xs">🪟</span><span><span class="text-gh-text">Longest/shortest contiguous run?</span> → Sliding window.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-accent mt-0.5 font-mono text-xs">🔀</span><span><span class="text-gh-text">Two sorted inputs to combine?</span> → Merge, one pointer each.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-accent mt-0.5 font-mono text-xs">✍</span><span><span class="text-gh-text">Edit an array in place?</span> → Reader/writer.</span></li>
+        <li class="flex gap-2.5"><span class="text-gh-accent mt-0.5 font-mono text-xs">🪞</span><span><span class="text-gh-text">Palindromes?</span> → Expand around center.</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="reveal mt-5 rounded-xl border border-gh-warning/30 bg-gh-warning/5 p-6">
+    <h3 class="font-semibold text-gh-warning flex items-center gap-2 mb-4">⚠️ Common pitfalls</h3>
+    <div class="grid sm:grid-cols-2 gap-x-8 gap-y-3 text-sm text-gh-muted">
+      <div class="flex gap-2.5"><span class="text-gh-warning mt-0.5">•</span><span><span class="text-gh-text">Off-by-one bounds.</span> After an expand loop, the valid range is one step back on each side.</span></div>
+      <div class="flex gap-2.5"><span class="text-gh-warning mt-0.5">•</span><span><span class="text-gh-text">Forgetting the sorted precondition.</span> Opposite-ends sum tricks rely on it — sort first if needed.</span></div>
+      <div class="flex gap-2.5"><span class="text-gh-warning mt-0.5">•</span><span><span class="text-gh-text">Null checks in fast/slow.</span> Guard <span class="font-mono text-gh-text">while fast and fast.next</span> before advancing two steps.</span></div>
+      <div class="flex gap-2.5"><span class="text-gh-warning mt-0.5">•</span><span><span class="text-gh-text">Skipping duplicates.</span> In 3Sum-style problems, advance past equal values to avoid repeat answers.</span></div>
+      <div class="flex gap-2.5"><span class="text-gh-warning mt-0.5">•</span><span><span class="text-gh-text">Which pointer moves?</span> Justify every move — moving the wrong one silently loses the optimum.</span></div>
+      <div class="flex gap-2.5"><span class="text-gh-warning mt-0.5">•</span><span><span class="text-gh-text">Merging from the front in place.</span> For LC 88, fill from the back to avoid overwriting unread data.</span></div>
+    </div>
+  </div>
+
+  <div class="reveal mt-5 rounded-xl border border-gh-border bg-gradient-to-br from-gh-surface to-gh-bg p-6 text-center">
+    <p class="text-gh-text font-medium">The pattern isn't six tricks to memorize — it's one idea in six outfits.</p>
+    <p class="mt-2 text-sm text-gh-muted max-w-2xl mx-auto">Ask what each pointer <em>means</em> and why moving it is safe. Once that clicks, you'll recognize the shape before you finish reading the prompt.</p>
+  </div>
+</section>
+
+<!-- ==================== FOOTER ==================== -->
+<footer class="border-t border-gh-border">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10">
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2 font-mono text-sm text-gh-muted">
+        <span class="text-gh-accent">&lt;/&gt;</span>
+        <span>Mastering the Two Pointers Pattern</span>
+      </div>
+      <div class="flex items-center gap-5 text-sm">
+        <a href="#top" class="text-gh-muted hover:text-gh-accent transition-colors">Back to top ↑</a>
+        <a href="https://leetcode.com/tag/two-pointers/" target="_blank" rel="noopener" class="text-gh-muted hover:text-gh-accent transition-colors">All two-pointer problems ↗</a>
+      </div>
+    </div>
+    <p class="mt-6 text-xs text-gh-muted text-center sm:text-left">Built for learners. Read the code, run the demo, then close the tab and solve one from memory — that last step is where the pattern actually sticks.</p>
+  </div>
+</footer>
+
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- 1. Copy-to-clipboard on every code block ---------- */
+  document.querySelectorAll('.code-block').forEach(function (block) {
+    var header = block.querySelector('.code-header');
+    var code = block.querySelector('code');
+    if (!header || !code) return;
+
+    // group the existing dots + language label together on the left
+    var left = document.createElement('div');
+    left.style.display = 'flex';
+    left.style.alignItems = 'center';
+    left.style.gap = '.6rem';
+    while (header.firstChild) left.appendChild(header.firstChild);
+    header.appendChild(left);
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'copy-btn';
+    btn.textContent = 'Copy';
+    btn.setAttribute('aria-label', 'Copy code to clipboard');
+
+    btn.addEventListener('click', function () {
+      var text = code.innerText;
+      var done = function () {
+        btn.textContent = 'Copied!';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = 'Copy';
+          btn.classList.remove('copied');
+        }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallback(text, done); });
+      } else {
+        fallback(text, done);
+      }
+    });
+
+    header.appendChild(btn);
+  });
+
+  function fallback(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    done();
+  }
+
+  /* ---------- 2. Scroll reveal ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('visible'); });
+  }
+
+  /* ---------- 3. Interactive Two Sum visualizer ---------- */
+  var NUMS = [1, 3, 4, 5, 7, 10, 11];
+  var TARGET = 9;
+
+  var COLORS = {
+    text: '#c9d1d9', muted: '#8b949e', border: '#30363d',
+    accent: '#58a6ff', success: '#3fb950', warning: '#d29922', bg: '#0d1117'
+  };
+
+  // Pre-compute every state the algorithm visits.
+  function buildSteps(nums, target) {
+    var steps = [];
+    var l = 0, r = nums.length - 1, first = true;
+    while (l < r) {
+      var sum = nums[l] + nums[r];
+      var status, msg;
+      if (sum === target) {
+        status = 'found';
+        msg = nums[l] + ' + ' + nums[r] + ' = ' + sum + '. That matches the target exactly — the pair sits at indices ' + l + ' and ' + r + '.';
+      } else if (sum > target) {
+        status = 'moveRight';
+        msg = nums[l] + ' + ' + nums[r] + ' = ' + sum + ', which is greater than ' + target + '. The largest remaining value is too big, so move the right pointer left to a smaller number.';
+      } else {
+        status = 'moveLeft';
+        msg = nums[l] + ' + ' + nums[r] + ' = ' + sum + ', which is less than ' + target + '. We need more, so move the left pointer right to a larger number.';
+      }
+      if (first) { msg = 'Start — ' + msg; first = false; }
+      steps.push({ l: l, r: r, sum: sum, status: status, msg: msg });
+      if (status === 'found') break;
+      if (status === 'moveRight') { r--; } else { l++; }
+    }
+    return steps;
+  }
+
+  var STEPS = buildSteps(NUMS, TARGET);
+
+  var elArray = document.getElementById('tp-array');
+  var elSum = document.getElementById('tp-sum');
+  var elFeedback = document.getElementById('tp-feedback');
+  var elNext = document.getElementById('tp-next');
+  var elAuto = document.getElementById('tp-auto');
+  var elReset = document.getElementById('tp-reset');
+  var elStep = document.getElementById('tp-step');
+  var elTotal = document.getElementById('tp-total');
+
+  if (elArray && elNext) {
+    var cur = -1;            // -1 = nothing stepped yet
+    var timer = null;
+
+    if (elTotal) elTotal.textContent = STEPS.length;
+
+    function columnHTML(i, val, step) {
+      var isL = step && i === step.l;
+      var isR = step && i === step.r;
+      var found = step && step.status === 'found';
+
+      var ptr = '<div style="height:20px;display:flex;align-items:flex-end;justify-content:center;font-family:\'JetBrains Mono\',monospace;font-size:10px;font-weight:700;">';
+      if (isL) ptr += '<span style="color:' + COLORS.success + '">L &#8595;</span>';
+      else if (isR) ptr += '<span style="color:' + COLORS.accent + '">R &#8595;</span>';
+      ptr += '</div>';
+
+      var bColor = COLORS.border, txt = COLORS.muted, bg = COLORS.bg, weight = '400', scale = '';
+      if (found && (isL || isR)) { bColor = COLORS.success; txt = COLORS.success; bg = 'rgba(63,185,80,.20)'; weight = '700'; scale = 'transform:scale(1.08);'; }
+      else if (isL) { bColor = COLORS.success; txt = COLORS.success; bg = 'rgba(63,185,80,.14)'; weight = '700'; }
+      else if (isR) { bColor = COLORS.accent; txt = COLORS.accent; bg = 'rgba(88,166,255,.14)'; weight = '700'; }
+
+      var box = '<div style="width:44px;height:44px;display:grid;place-items:center;border-radius:10px;border:1px solid ' + bColor + ';background:' + bg + ';color:' + txt + ';font-family:\'JetBrains Mono\',monospace;font-size:15px;font-weight:' + weight + ';transition:all .3s ease;' + scale + '">' + val + '</div>';
+      var idx = '<div style="font-family:\'JetBrains Mono\',monospace;font-size:10px;color:' + COLORS.muted + ';margin-top:4px;">' + i + '</div>';
+
+      return '<div style="display:flex;flex-direction:column;align-items:center;flex-shrink:0;">' + ptr + box + idx + '</div>';
+    }
+
+    function render() {
+      var step = cur >= 0 ? STEPS[cur] : null;
+
+      var html = '';
+      for (var i = 0; i < NUMS.length; i++) html += columnHTML(i, NUMS[i], step);
+      elArray.innerHTML = html;
+
+      if (elStep) elStep.textContent = cur < 0 ? 0 : cur + 1;
+
+      if (!step) {
+        if (elSum) { elSum.textContent = '\u2014'; elSum.style.color = COLORS.text; }
+        if (elFeedback) {
+          elFeedback.style.borderColor = COLORS.border;
+          elFeedback.innerHTML = '<p style="font-size:14px;color:' + COLORS.muted + ';margin:0;">Press <span style="font-family:\'JetBrains Mono\',monospace;color:' + COLORS.accent + '">Next step</span> to begin.</p>';
+        }
+        return;
+      }
+
+      if (elSum) {
+        elSum.textContent = step.sum;
+        elSum.style.color = step.status === 'found' ? COLORS.success : (step.sum > TARGET ? COLORS.warning : COLORS.accent);
+      }
+
+      if (elFeedback) {
+        var chipColor, chipText;
+        if (step.status === 'found') { chipColor = COLORS.success; chipText = '\u25CF found the pair'; }
+        else if (step.status === 'moveRight') { chipColor = COLORS.accent; chipText = '\u25C2 shrink \u2014 move right pointer'; }
+        else { chipColor = COLORS.success; chipText = '\u25B8 grow \u2014 move left pointer'; }
+
+        elFeedback.style.borderColor = chipColor;
+        elFeedback.innerHTML =
+          '<div style="margin:0;">' +
+            '<div style="font-family:\'JetBrains Mono\',monospace;font-size:11px;font-weight:700;color:' + chipColor + ';margin-bottom:6px;">' + chipText + '</div>' +
+            '<p style="font-size:13px;line-height:1.5;color:' + COLORS.muted + ';margin:0;">' + step.msg + '</p>' +
+          '</div>';
+      }
+    }
+
+    function atEnd() { return cur >= STEPS.length - 1; }
+
+    function refreshNextBtn() {
+      if (atEnd() && cur >= 0) {
+        elNext.disabled = true;
+        elNext.style.opacity = '.45';
+        elNext.style.cursor = 'not-allowed';
+      } else {
+        elNext.disabled = false;
+        elNext.style.opacity = '1';
+        elNext.style.cursor = 'pointer';
+      }
+    }
+
+    function stopAuto() {
+      if (timer) { clearInterval(timer); timer = null; }
+      if (elAuto) elAuto.innerHTML = '\u25B6 Auto run';
+    }
+
+    function stepForward() {
+      if (atEnd()) { stopAuto(); return; }
+      cur++;
+      render();
+      refreshNextBtn();
+      if (atEnd()) stopAuto();
+    }
+
+    elNext.addEventListener('click', stepForward);
+
+    elReset.addEventListener('click', function () {
+      stopAuto();
+      cur = -1;
+      render();
+      refreshNextBtn();
+    });
+
+    if (elAuto) {
+      elAuto.addEventListener('click', function () {
+        if (timer) { stopAuto(); return; }
+        if (atEnd()) { cur = -1; render(); refreshNextBtn(); }
+        elAuto.innerHTML = '\u23F8 Pause';
+        timer = setInterval(function () {
+          if (atEnd()) { stopAuto(); return; }
+          stepForward();
+        }, 1150);
+      });
+    }
+
+    render();
+    refreshNextBtn();
+  }
+
+  /* ---------- 4. Syntax highlighting ---------- */
+  if (window.hljs) {
+    document.querySelectorAll('pre code').forEach(function (block) {
+      try { hljs.highlightElement(block); } catch (e) {}
+    });
+  }
+})();
+</script>
+</body>
+</html>

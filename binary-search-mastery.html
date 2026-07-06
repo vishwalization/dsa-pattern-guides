@@ -1,0 +1,1779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mastering the Binary Search Pattern in DSA with Python</title>
+<meta name="description" content="A complete, hands-on guide to the Binary Search pattern in Data Structures & Algorithms, with Python templates, chain-of-thought reasoning, an interactive demo, and curated LeetCode practice.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ghbg:      '#0d1117',
+          ghsurface: '#161b22',
+          ghtext:    '#c9d1d9',
+          ghmuted:   '#8b949e',
+          ghborder:  '#30363d',
+          ghaccent:  '#58a6ff',
+          ghsuccess: '#3fb950',
+          ghwarning: '#d29922',
+        },
+        fontFamily: {
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        },
+      }
+    }
+  }
+</script>
+
+<!-- Highlight.js (atom-one-dark) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+
+<style>
+  html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+  body { background-color: #0d1117; color: #c9d1d9; font-family: 'Inter', sans-serif; -webkit-font-smoothing: antialiased; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 12px; height: 12px; }
+  ::-webkit-scrollbar-track { background: #0d1117; }
+  ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 6px; border: 3px solid #0d1117; }
+  ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+
+  /* Code blocks */
+  pre { margin: 0; }
+  pre code.hljs {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.86rem;
+    line-height: 1.6;
+    padding: 1.15rem 1.25rem;
+    border-radius: 0.6rem;
+    background: #0b0f14 !important;
+    display: block;
+    overflow-x: auto;
+  }
+  .code-block { position: relative; }
+  .copy-btn {
+    position: absolute; top: 0.6rem; right: 0.6rem;
+    background: #21262d; color: #8b949e;
+    border: 1px solid #30363d; border-radius: 0.4rem;
+    padding: 0.25rem 0.6rem; font-size: 0.72rem; font-weight: 600;
+    cursor: pointer; opacity: 0; transition: all 0.18s ease; z-index: 5;
+    font-family: 'Inter', sans-serif;
+  }
+  .code-block:hover .copy-btn { opacity: 1; }
+  .copy-btn:hover { background: #30363d; color: #c9d1d9; border-color: #58a6ff; }
+  .copy-btn.copied { color: #3fb950; border-color: #3fb950; }
+  @media (hover: none) { .copy-btn { opacity: 1; } }
+
+  /* Reveal-on-scroll animation */
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+    .pulse-anim, .float-anim { animation: none !important; }
+  }
+
+  /* Subtle animations for the hero */
+  @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .float-anim { animation: floaty 4s ease-in-out infinite; }
+  @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 0 0 rgba(88,166,255,0.0); } 50% { box-shadow: 0 0 0 6px rgba(88,166,255,0.12); } }
+  .pulse-anim { animation: pulseGlow 2.2s ease-in-out infinite; }
+
+  /* Grid alignment for array visuals */
+  .arr-grid { display: grid; grid-auto-flow: column; gap: 0.4rem; }
+
+  /* Prose helpers */
+  .lead { color: #8b949e; }
+  a.link { color: #58a6ff; text-decoration: none; }
+  a.link:hover { text-decoration: underline; }
+
+  /* Table */
+  table.gh { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+  table.gh th, table.gh td { border: 1px solid #30363d; padding: 0.7rem 0.85rem; text-align: left; vertical-align: top; }
+  table.gh thead th { background: #161b22; color: #c9d1d9; font-weight: 700; position: sticky; top: 0; }
+  table.gh tbody tr:nth-child(even) { background: rgba(110,118,129,0.06); }
+  table.gh code { font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #58a6ff; }
+
+  /* Focus visibility */
+  a:focus-visible, button:focus-visible { outline: 2px solid #58a6ff; outline-offset: 2px; border-radius: 4px; }
+
+  .anchor-target { scroll-margin-top: 5rem; }
+</style>
+</head>
+<body class="font-sans">
+
+<!-- ============ NAV ============ -->
+<nav class="sticky top-0 z-50 backdrop-blur-md bg-ghbg/85 border-b border-ghborder">
+  <div class="max-w-6xl mx-auto px-4 md:px-6 h-14 flex items-center justify-between">
+    <a href="#top" class="flex items-center gap-2 font-bold text-ghtext">
+      <span class="text-ghaccent text-lg">◑</span>
+      <span class="hidden sm:inline">Binary Search Mastery</span>
+      <span class="sm:hidden">BSearch</span>
+    </a>
+    <div class="hidden md:flex items-center gap-5 text-sm text-ghmuted">
+      <a href="#inspiration" class="hover:text-ghaccent transition-colors">Why</a>
+      <a href="#patterns" class="hover:text-ghaccent transition-colors">Patterns</a>
+      <a href="#demo" class="hover:text-ghaccent transition-colors">Demo</a>
+      <a href="#summary" class="hover:text-ghaccent transition-colors">Summary</a>
+      <a href="#practice" class="hover:text-ghaccent transition-colors">Practice</a>
+      <a href="#cheatsheet" class="hover:text-ghaccent transition-colors">Cheat Sheet</a>
+    </div>
+    <a href="#cheatsheet" class="text-xs font-semibold px-3 py-1.5 rounded-md border border-ghborder text-ghaccent hover:bg-ghsurface transition-colors">Template ↓</a>
+  </div>
+</nav>
+
+<span id="top"></span>
+
+<!-- ============ HERO ============ -->
+<header class="relative overflow-hidden border-b border-ghborder">
+  <div class="absolute inset-0 opacity-40 pointer-events-none"
+       style="background: radial-gradient(600px 300px at 20% 0%, rgba(88,166,255,0.10), transparent), radial-gradient(500px 300px at 90% 20%, rgba(63,185,80,0.08), transparent);"></div>
+
+  <div class="relative max-w-5xl mx-auto px-4 md:px-6 pt-16 pb-14 md:pt-24 md:pb-20">
+    <div class="inline-flex items-center gap-2 text-xs font-semibold text-ghsuccess bg-ghsuccess/10 border border-ghsuccess/30 rounded-full px-3 py-1 mb-6">
+      <span>●</span> DSA Pattern Guide · Python
+    </div>
+
+    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-ghtext leading-[1.05]">
+      Mastering the <span class="text-ghaccent">Binary Search</span> Pattern
+    </h1>
+    <p class="mt-5 text-lg md:text-xl text-ghmuted max-w-2xl leading-relaxed">
+      One idea &mdash; <em class="text-ghtext not-italic font-semibold">throw away half the possibilities every step</em> &mdash;
+      turns dozens of "impossible" interview problems into a few clean lines of code.
+    </p>
+    <p class="mt-4 text-base text-ghmuted max-w-2xl">
+      You'll learn the six sub-patterns that cover almost every binary search question, the chain-of-thought to
+      recognize each one, robust Python templates, an interactive visualizer, and 30+ curated LeetCode problems.
+    </p>
+
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href="#patterns" class="px-5 py-2.5 rounded-lg bg-ghaccent text-ghbg font-semibold hover:brightness-110 transition">Explore the patterns →</a>
+      <a href="#demo" class="px-5 py-2.5 rounded-lg border border-ghborder text-ghtext font-semibold hover:bg-ghsurface transition">Try the live demo</a>
+    </div>
+
+    <!-- Hero visual: sorted array + low/mid/high + halving concept -->
+    <div class="mt-14 bg-ghsurface border border-ghborder rounded-2xl p-5 md:p-7 float-anim">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-sm font-semibold text-ghtext">Searching for <span class="text-ghwarning font-mono">23</span> in a sorted array</span>
+        <span class="text-xs text-ghmuted font-mono">O(log n)</span>
+      </div>
+
+      <div class="overflow-x-auto pb-2">
+        <div class="arr-grid min-w-max mx-auto" style="grid-template-columns: repeat(9, minmax(44px, 1fr));">
+          <!-- pointer row -->
+          <div class="text-center text-[11px] font-bold text-ghsuccess">low</div>
+          <div></div><div></div><div></div>
+          <div class="text-center text-[11px] font-bold text-ghwarning">mid</div>
+          <div></div><div></div><div></div>
+          <div class="text-center text-[11px] font-bold text-ghaccent">high</div>
+          <!-- boxes row -->
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghsuccess/60 bg-ghsuccess/10 font-mono text-ghtext">2</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">5</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">8</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">12</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghwarning bg-ghwarning/15 font-mono text-ghwarning font-bold pulse-anim">16</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">23</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">38</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">45</div>
+          <div class="h-12 flex items-center justify-center rounded-md border border-ghaccent/60 bg-ghaccent/10 font-mono text-ghtext">91</div>
+        </div>
+      </div>
+
+      <p class="text-sm text-ghmuted mt-4 text-center">
+        <span class="text-ghwarning font-mono">mid = 16</span> &lt; <span class="text-ghwarning font-mono">23</span>, so the target must be on the right &rarr; <span class="text-ghtext">discard the entire left half in one step.</span>
+      </p>
+
+      <!-- halving bars -->
+      <div class="mt-6 space-y-2">
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-ghmuted w-14 shrink-0">step 0</span>
+          <div class="h-3 rounded bg-ghaccent/70" style="width:100%"></div>
+          <span class="text-[11px] text-ghmuted font-mono">9</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-ghmuted w-14 shrink-0">step 1</span>
+          <div class="h-3 rounded bg-ghaccent/70" style="width:50%"></div>
+          <span class="text-[11px] text-ghmuted font-mono">4</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-ghmuted w-14 shrink-0">step 2</span>
+          <div class="h-3 rounded bg-ghaccent/70" style="width:25%"></div>
+          <span class="text-[11px] text-ghmuted font-mono">2</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-[11px] text-ghmuted w-14 shrink-0">step 3</span>
+          <div class="h-3 rounded bg-ghsuccess" style="width:12%"></div>
+          <span class="text-[11px] text-ghsuccess font-mono">found ✓</span>
+        </div>
+      </div>
+      <p class="text-xs text-ghmuted mt-4 text-center">Linear search could take <span class="font-mono text-ghtext">9</span> checks. Binary search needs at most <span class="font-mono text-ghsuccess">4</span>. On a million items: <span class="font-mono text-ghtext">1,000,000</span> vs <span class="font-mono text-ghsuccess">20</span>.</p>
+    </div>
+  </div>
+</header>
+
+<!-- ============ INSPIRATION ============ -->
+<section id="inspiration" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-16">
+  <div class="reveal">
+    <p class="text-sm font-semibold text-ghaccent uppercase tracking-wider mb-2">The Big Idea</p>
+    <h2 class="text-3xl md:text-4xl font-extrabold text-ghtext mb-4">Where the Binary Search pattern comes from</h2>
+    <p class="lead text-lg max-w-3xl">Binary search isn't really about arrays. It's a way of thinking: <span class="text-ghtext font-semibold">if you can rule out half of your options with a single question, you should</span>.</p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mt-10">
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+      <h3 class="text-xl font-bold text-ghtext mb-3">🐢 Why brute force stalls</h3>
+      <p class="text-ghmuted leading-relaxed">The naive way to find a value is to walk through every element one by one &mdash; a <span class="font-mono text-ghaccent">linear search</span>. On <span class="font-mono">n</span> items that's <span class="font-mono text-ghwarning">O(n)</span> work. Fine for 100 items; painful for 100 million. If a phone book had ten million names, would you really start at page one and flip forward name by name?</p>
+      <p class="text-ghmuted leading-relaxed mt-3">The catch: linear search <span class="text-ghtext">ignores a gift the data is handing you</span> &mdash; the fact that it's <span class="text-ghtext font-semibold">sorted</span>. Sorted order means one comparison tells you far more than "match / no match".</p>
+    </div>
+
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+      <h3 class="text-xl font-bold text-ghtext mb-3">💡 The key insight</h3>
+      <p class="text-ghmuted leading-relaxed">Look at the <span class="text-ghwarning font-semibold">middle</span> element. Because the data is ordered, comparing your target to the middle answers a powerful question: <em class="text-ghtext not-italic">"Is my answer in the left half or the right half?"</em></p>
+      <p class="text-ghmuted leading-relaxed mt-3">Every comparison <span class="text-ghsuccess font-semibold">deletes half of what's left</span>. Half, then half of that, then half again. That repeated halving is why the work grows like <span class="font-mono text-ghsuccess">log₂(n)</span> instead of <span class="font-mono text-ghwarning">n</span>.</p>
+    </div>
+  </div>
+
+  <!-- analogy -->
+  <div class="reveal bg-gradient-to-br from-ghsurface to-ghbg border border-ghborder rounded-xl p-6 md:p-8 mt-6">
+    <h3 class="text-xl font-bold text-ghtext mb-4">🎯 You already do this in real life</h3>
+    <div class="grid md:grid-cols-3 gap-5">
+      <div>
+        <p class="font-semibold text-ghaccent mb-1">Higher or Lower</p>
+        <p class="text-sm text-ghmuted leading-relaxed">"Guess my number between 1 and 100." You say 50. "Higher." Now 1&ndash;49 is gone forever. You say 75, and so on. You'll always win in about 7 guesses &mdash; because <span class="font-mono">log₂(100) ≈ 7</span>.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-ghaccent mb-1">A physical dictionary</p>
+        <p class="text-sm text-ghmuted leading-relaxed">Looking up "orange"? You flop it open near the middle, land on "M", and instantly skip the entire first half. You never read A&ndash;L. That's binary search with your thumb as the pointer.</p>
+      </div>
+      <div>
+        <p class="font-semibold text-ghaccent mb-1">Finding page 300</p>
+        <p class="text-sm text-ghmuted leading-relaxed">You don't turn pages one at a time. You open the book, see page 180, and jump forward. Each jump narrows the range around your goal.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- complexity + connections -->
+  <div class="grid md:grid-cols-2 gap-6 mt-6">
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+      <h3 class="text-xl font-bold text-ghtext mb-3">📉 From O(n) to O(log n)</h3>
+      <p class="text-ghmuted leading-relaxed">Halving a space of size <span class="font-mono">n</span> until nothing remains takes about <span class="font-mono text-ghsuccess">log₂(n)</span> steps. And because we only move a couple of integer pointers, the extra memory is <span class="font-mono text-ghsuccess">O(1)</span> in the common iterative form. Fast <em>and</em> lightweight.</p>
+      <div class="mt-4 grid grid-cols-3 gap-2 text-center text-sm">
+        <div class="bg-ghbg border border-ghborder rounded-lg p-3"><div class="font-mono text-ghtext">1K</div><div class="text-xs text-ghmuted">~10 steps</div></div>
+        <div class="bg-ghbg border border-ghborder rounded-lg p-3"><div class="font-mono text-ghtext">1M</div><div class="text-xs text-ghmuted">~20 steps</div></div>
+        <div class="bg-ghbg border border-ghborder rounded-lg p-3"><div class="font-mono text-ghtext">1B</div><div class="text-xs text-ghmuted">~30 steps</div></div>
+      </div>
+    </div>
+
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+      <h3 class="text-xl font-bold text-ghtext mb-3">🔗 It shows up everywhere</h3>
+      <p class="text-ghmuted leading-relaxed">The "split the problem in half" idea is the heart of <span class="text-ghtext font-semibold">divide and conquer</span>. You'll recognize its cousins in:</p>
+      <ul class="mt-3 space-y-2 text-sm text-ghmuted">
+        <li class="flex gap-2"><span class="text-ghsuccess">▸</span> <span><span class="text-ghtext">Merge Sort</span> &mdash; split in halves, sort, merge.</span></li>
+        <li class="flex gap-2"><span class="text-ghsuccess">▸</span> <span><span class="text-ghtext">Quick Sort</span> &mdash; the partition step narrows where an element belongs.</span></li>
+        <li class="flex gap-2"><span class="text-ghsuccess">▸</span> <span><span class="text-ghtext">Binary Search Trees</span> &mdash; each node sends you left or right.</span></li>
+        <li class="flex gap-2"><span class="text-ghsuccess">▸</span> <span><span class="text-ghtext">Optimization</span> &mdash; "smallest speed / largest size that works" (search on the answer).</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="reveal mt-6 border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="text-ghtext"><span class="font-bold text-ghwarning">Why bother mastering it?</span> Once binary search "clicks", a whole class of problems that look impossible &mdash; "minimum time to...", "find the boundary where behavior flips", "kth smallest across sorted things" &mdash; suddenly collapse into the same 12-line skeleton. Learn the skeleton once; reuse it forever.</p>
+  </div>
+</section>
+
+<!-- ============ PATTERNS INTRO ============ -->
+<section id="patterns" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 pt-8 pb-4">
+  <div class="reveal">
+    <p class="text-sm font-semibold text-ghaccent uppercase tracking-wider mb-2">The Playbook</p>
+    <h2 class="text-3xl md:text-4xl font-extrabold text-ghtext mb-4">The 6 sub-patterns of Binary Search</h2>
+    <p class="lead text-lg max-w-3xl">Almost every binary search problem is one of these six. Learn to <span class="text-ghtext font-semibold">recognize the shape</span> of a problem, and the code writes itself. Each section below follows the same rhythm: intuition &rarr; recognition cues &rarr; visual &rarr; two worked LeetCode examples with full chain-of-thought.</p>
+  </div>
+
+  <div class="reveal grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
+    <a href="#p1" class="group bg-ghsurface border border-ghborder rounded-xl p-4 hover:border-ghaccent transition">
+      <div class="text-2xl mb-1">🎯</div>
+      <div class="font-bold text-ghtext group-hover:text-ghaccent transition">1 · Classic Search</div>
+      <div class="text-sm text-ghmuted">Find an exact target in a sorted array.</div>
+    </a>
+    <a href="#p2" class="group bg-ghsurface border border-ghborder rounded-xl p-4 hover:border-ghaccent transition">
+      <div class="text-2xl mb-1">📐</div>
+      <div class="font-bold text-ghtext group-hover:text-ghaccent transition">2 · Bounds & Occurrences</div>
+      <div class="text-sm text-ghmuted">First/last position, lower & upper bound.</div>
+    </a>
+    <a href="#p3" class="group bg-ghsurface border border-ghborder rounded-xl p-4 hover:border-ghaccent transition">
+      <div class="text-2xl mb-1">⚙️</div>
+      <div class="font-bold text-ghtext group-hover:text-ghaccent transition">3 · Search on the Answer</div>
+      <div class="text-sm text-ghmuted">Min/max value satisfying a predicate.</div>
+    </a>
+    <a href="#p4" class="group bg-ghsurface border border-ghborder rounded-xl p-4 hover:border-ghaccent transition">
+      <div class="text-2xl mb-1">🔄</div>
+      <div class="font-bold text-ghtext group-hover:text-ghaccent transition">4 · Rotated Sorted Array</div>
+      <div class="text-sm text-ghmuted">Sorted, then spun around a pivot.</div>
+    </a>
+    <a href="#p5" class="group bg-ghsurface border border-ghborder rounded-xl p-4 hover:border-ghaccent transition">
+      <div class="text-2xl mb-1">⛰️</div>
+      <div class="font-bold text-ghtext group-hover:text-ghaccent transition">5 · Peak / Mountain</div>
+      <div class="text-sm text-ghmuted">Climb toward a peak using slope.</div>
+    </a>
+    <a href="#p6" class="group bg-ghsurface border border-ghborder rounded-xl p-4 hover:border-ghaccent transition">
+      <div class="text-2xl mb-1">🔢</div>
+      <div class="font-bold text-ghtext group-hover:text-ghaccent transition">6 · Kth Smallest</div>
+      <div class="text-sm text-ghmuted">Count-based search over a value range.</div>
+    </a>
+  </div>
+</section>
+
+<!-- ============ PATTERN 1: CLASSIC ============ -->
+<section id="p1" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-12">
+  <div class="reveal flex items-start gap-4 mb-6">
+    <div class="text-4xl">🎯</div>
+    <div>
+      <div class="text-xs font-mono text-ghmuted">SUB-PATTERN 01</div>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-ghtext">Classic Binary Search</h3>
+      <p class="lead mt-1">Find whether an exact <span class="text-ghtext">target</span> exists in a strictly sorted array, and where.</p>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-2">🧠 Intuition</h4>
+    <p class="text-ghmuted leading-relaxed">Think of the "higher or lower" guessing game. You keep a window <span class="font-mono text-ghtext">[low, high]</span> that is guaranteed to contain the answer (if it exists). Peek at the middle. If the middle equals the target, you're done. If the middle is too small, the answer must be to its right, so slide <span class="font-mono text-ghsuccess">low</span> just past it. If the middle is too big, slide <span class="font-mono text-ghaccent">high</span> just before it. Repeat until the window is empty.</p>
+  </div>
+
+  <div class="reveal border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-3">🔎 When to use it — recognition cues</h4>
+    <ul class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ghmuted">
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> The array (or list) is <span class="text-ghtext">already sorted</span> (or you can sort it cheaply).</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> You need to <span class="text-ghtext">find one exact value</span> or confirm it's absent.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> The problem hints at <span class="text-ghtext">O(log n)</span> or "must be faster than linear".</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Values are comparable and there are <span class="text-ghtext">no duplicates</span> to reason about.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> You can answer "left or right?" from a single mid comparison.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> "Where would this value be inserted?" is a close variant.</li>
+    </ul>
+  </div>
+
+  <!-- ===== INTERACTIVE DEMO ===== -->
+  <div id="demo" class="anchor-target reveal bg-gradient-to-b from-ghsurface to-ghbg border border-ghaccent/40 rounded-2xl p-5 md:p-7 mb-8">
+    <div class="flex items-center gap-2 mb-1">
+      <span class="text-xs font-semibold text-ghbg bg-ghaccent rounded px-2 py-0.5">INTERACTIVE</span>
+      <h4 class="font-bold text-ghtext">Watch binary search think</h4>
+    </div>
+    <p class="text-sm text-ghmuted mb-5">Pick a target and step through it. The feedback panel explains <em>why</em> each half gets discarded.</p>
+
+    <!-- target presets -->
+    <div class="flex flex-wrap items-center gap-2 mb-4">
+      <span class="text-sm text-ghmuted">Target:</span>
+      <button data-target="15" class="bs-preset px-3 py-1.5 rounded-lg text-sm font-mono font-semibold border border-ghborder text-ghtext hover:border-ghaccent transition">15</button>
+      <button data-target="30" class="bs-preset px-3 py-1.5 rounded-lg text-sm font-mono font-semibold border border-ghborder text-ghtext hover:border-ghaccent transition">30</button>
+      <button data-target="8" class="bs-preset px-3 py-1.5 rounded-lg text-sm font-mono font-semibold border border-ghborder text-ghtext hover:border-ghaccent transition">8 <span class="text-ghmuted font-sans font-normal">(absent)</span></button>
+    </div>
+
+    <!-- status -->
+    <div class="flex flex-wrap gap-x-6 gap-y-1 text-sm mb-4 font-mono">
+      <span class="text-ghmuted">target = <span id="bs-target" class="text-ghwarning font-semibold">15</span></span>
+      <span class="text-ghmuted">range = <span id="bs-range" class="text-ghtext">[0, 11]</span></span>
+      <span class="text-ghmuted">step = <span id="bs-step" class="text-ghaccent">0</span> / <span id="bs-total" class="text-ghaccent">0</span></span>
+    </div>
+
+    <!-- array -->
+    <div class="overflow-x-auto pb-2">
+      <div id="bs-array" class="min-w-max" style="display:grid; grid-auto-flow:column; gap:6px; grid-template-columns: repeat(12, minmax(38px, 1fr));"></div>
+    </div>
+
+    <!-- legend -->
+    <div class="flex flex-wrap gap-4 text-xs text-ghmuted mt-3 mb-5">
+      <span class="flex items-center gap-1.5"><span style="width:12px;height:12px;border-radius:3px;background:rgba(63,185,80,.6);display:inline-block;"></span> L = low</span>
+      <span class="flex items-center gap-1.5"><span style="width:12px;height:12px;border-radius:3px;background:rgba(210,153,34,.6);display:inline-block;"></span> M = mid</span>
+      <span class="flex items-center gap-1.5"><span style="width:12px;height:12px;border-radius:3px;background:rgba(88,166,255,.6);display:inline-block;"></span> H = high</span>
+      <span class="flex items-center gap-1.5"><span style="width:12px;height:12px;border-radius:3px;background:#1c2128;opacity:.6;display:inline-block;"></span> discarded</span>
+    </div>
+
+    <!-- controls -->
+    <div class="flex flex-wrap gap-3 mb-5">
+      <button id="bs-next" class="px-4 py-2 rounded-lg bg-ghaccent text-ghbg font-semibold hover:brightness-110 transition">Next Step →</button>
+      <button id="bs-auto" class="px-4 py-2 rounded-lg border border-ghsuccess text-ghsuccess font-semibold hover:bg-ghsuccess/10 transition">▶ Auto Run</button>
+      <button id="bs-reset" class="px-4 py-2 rounded-lg border border-ghborder text-ghmuted font-semibold hover:bg-ghsurface transition">↺ Reset</button>
+    </div>
+
+    <!-- feedback -->
+    <div id="bs-feedback" class="border-l-4 border-ghaccent bg-ghaccent/5 rounded-r-lg p-4 text-sm text-ghtext min-h-[64px] leading-relaxed"></div>
+  </div>
+
+  <script>
+  (function(){
+    const bsArray = [1, 4, 7, 9, 12, 15, 18, 21, 24, 27, 30, 33];
+    let target = 15, steps = [], cur = 0, timer = null;
+
+    const $ = id => document.getElementById(id);
+    const arrEl = $('bs-array');
+
+    function buildSteps(arr, t){
+      const out = [];
+      let low = 0, high = arr.length - 1;
+      while (low <= high){
+        const mid = low + Math.floor((high - low) / 2);
+        if (arr[mid] === t){ out.push({low, high, mid, cmp:'eq'}); break; }
+        else if (arr[mid] < t){ out.push({low, high, mid, cmp:'lt'}); low = mid + 1; }
+        else { out.push({low, high, mid, cmp:'gt'}); high = mid - 1; }
+      }
+      const last = out[out.length - 1];
+      if (!last || last.cmp !== 'eq'){ out.push({low, high, mid:null, cmp:'notfound'}); }
+      return out;
+    }
+
+    function cellStyle(state){
+      const base = "width:100%;min-width:38px;height:48px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-family:'JetBrains Mono',monospace;font-weight:600;border:1px solid;transition:all .25s ease;";
+      if (state === 'found')  return base + "border-color:#3fb950;background:rgba(63,185,80,.20);color:#3fb950;box-shadow:0 0 0 3px rgba(63,185,80,.15);";
+      if (state === 'mid')    return base + "border-color:#d29922;background:rgba(210,153,34,.18);color:#d29922;box-shadow:0 0 0 3px rgba(210,153,34,.12);";
+      if (state === 'elim')   return base + "border-color:#21262d;background:#0d1117;color:#484f58;opacity:.4;text-decoration:line-through;";
+      return base + "border-color:#30363d;background:#0d1117;color:#c9d1d9;";
+    }
+
+    function render(){
+      const s = steps[cur];
+      let html = '';
+      for (let i = 0; i < bsArray.length; i++){
+        let tags = '';
+        if (s.cmp !== 'notfound'){
+          if (i === s.low)  tags += '<span style="color:#3fb950">L</span>';
+          if (i === s.mid)  tags += '<span style="color:#d29922">M</span>';
+          if (i === s.high) tags += '<span style="color:#58a6ff">H</span>';
+        }
+        let state = 'in';
+        const elim = (i < s.low || i > s.high);
+        if (s.cmp === 'notfound') state = 'elim';
+        else if (i === s.mid && s.cmp === 'eq') state = 'found';
+        else if (i === s.mid) state = 'mid';
+        else if (elim) state = 'elim';
+        html += '<div style="display:flex;flex-direction:column;align-items:center;gap:4px;">'
+             +    '<div style="height:16px;font-size:11px;font-weight:700;font-family:JetBrains Mono,monospace;display:flex;gap:3px;">' + tags + '</div>'
+             +    '<div style="' + cellStyle(state) + '">' + bsArray[i] + '</div>'
+             +    '<div style="font-size:10px;color:#484f58;font-family:JetBrains Mono,monospace;">' + i + '</div>'
+             +  '</div>';
+      }
+      arrEl.innerHTML = html;
+
+      // status
+      $('bs-target').textContent = target;
+      $('bs-step').textContent = cur;
+      $('bs-total').textContent = steps.length - 1;
+      $('bs-range').textContent = (s.cmp === 'notfound') ? '[ empty ]' : '[' + s.low + ', ' + s.high + ']';
+
+      // feedback
+      const fb = $('bs-feedback');
+      if (s.cmp === 'lt'){
+        fb.innerHTML = 'mid = index ' + s.mid + ', value <b>' + bsArray[s.mid] + '</b>. Since <b>' + bsArray[s.mid] + ' &lt; ' + target + '</b>, every value from index ' + s.low + ' to ' + s.mid + ' is too small. <span style="color:#3fb950">Discard the left half.</span> Move low to ' + (s.mid + 1) + '.';
+      } else if (s.cmp === 'gt'){
+        fb.innerHTML = 'mid = index ' + s.mid + ', value <b>' + bsArray[s.mid] + '</b>. Since <b>' + bsArray[s.mid] + ' &gt; ' + target + '</b>, every value from index ' + s.mid + ' to ' + s.high + ' is too big. <span style="color:#58a6ff">Discard the right half.</span> Move high to ' + (s.mid - 1) + '.';
+      } else if (s.cmp === 'eq'){
+        fb.innerHTML = '🎉 mid = index ' + s.mid + ', value <b>' + bsArray[s.mid] + '</b> equals the target. <span style="color:#3fb950;font-weight:700">Found at index ' + s.mid + '</span> after ' + (cur + 1) + ' comparison(s).';
+      } else {
+        fb.innerHTML = 'The window is now empty (low &gt; high). <b style="color:#d29922">' + target + ' is not in the array.</b> A classic binary search would return <span style="font-family:JetBrains Mono,monospace">-1</span>.';
+      }
+    }
+
+    function next(){
+      if (cur < steps.length - 1){ cur++; render(); }
+      if (cur >= steps.length - 1){ stopAuto(); }
+    }
+    function reset(){ stopAuto(); cur = 0; render(); }
+    function stopAuto(){
+      if (timer){ clearInterval(timer); timer = null; }
+      $('bs-auto').innerHTML = '▶ Auto Run';
+      $('bs-auto').classList.remove('border-ghwarning','text-ghwarning');
+      $('bs-auto').classList.add('border-ghsuccess','text-ghsuccess');
+    }
+    function toggleAuto(){
+      if (timer){ stopAuto(); return; }
+      if (cur >= steps.length - 1) reset();
+      $('bs-auto').innerHTML = '❚❚ Pause';
+      $('bs-auto').classList.remove('border-ghsuccess','text-ghsuccess');
+      $('bs-auto').classList.add('border-ghwarning','text-ghwarning');
+      timer = setInterval(next, 1150);
+    }
+    function setTarget(t){
+      target = t; steps = buildSteps(bsArray, t); reset();
+      document.querySelectorAll('.bs-preset').forEach(b => {
+        const on = Number(b.dataset.target) === t;
+        b.classList.toggle('border-ghaccent', on);
+        b.classList.toggle('bg-ghaccent/10', on);
+        b.classList.toggle('text-ghaccent', on);
+      });
+    }
+
+    $('bs-next').addEventListener('click', next);
+    $('bs-reset').addEventListener('click', reset);
+    $('bs-auto').addEventListener('click', toggleAuto);
+    document.querySelectorAll('.bs-preset').forEach(b => {
+      b.addEventListener('click', () => setTarget(Number(b.dataset.target)));
+    });
+
+    setTarget(15);
+  })();
+  </script>
+
+  <!-- ===== EXAMPLE 1: LC 704 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 704 · Binary Search</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+    </div>
+    <p class="text-ghmuted mb-4">Given a sorted array of unique integers <span class="font-mono text-ghaccent">nums</span> and a <span class="font-mono text-ghaccent">target</span>, return the index of the target, or <span class="font-mono">-1</span> if it isn't there.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Spot the signal.</span> "Sorted" + "return the index" + likely O(log n) &rarr; textbook binary search.</li>
+        <li><span class="text-ghtext">Define the search space.</span> The answer lives somewhere in indices <span class="font-mono">[0, len-1]</span>, so set <span class="font-mono">low = 0</span>, <span class="font-mono">high = len-1</span> (both inclusive).</li>
+        <li><span class="text-ghtext">Loop while valid.</span> Use <span class="font-mono">while low &lt;= high</span> because when <span class="font-mono">low == high</span> there's still one element left to check.</li>
+        <li><span class="text-ghtext">Safe midpoint.</span> Use <span class="font-mono">mid = low + (high - low) // 2</span> — same value as <span class="font-mono">(low+high)//2</span> but never overflows in languages with fixed-size ints (a good habit).</li>
+        <li><span class="text-ghtext">Decide the half.</span> If <span class="font-mono">nums[mid] &lt; target</span>, everything left of and including mid is too small &rarr; <span class="font-mono">low = mid + 1</span>. If bigger &rarr; <span class="font-mono">high = mid - 1</span>. Always move <em>past</em> mid so the window shrinks (this prevents infinite loops).</li>
+        <li><span class="text-ghtext">Edge cases.</span> Empty array &rarr; loop never runs, returns -1. Target absent &rarr; window collapses to empty, returns -1.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def search(nums, target):
+    low, high = 0, len(nums) - 1
+    while low &lt;= high:                 # keep going while the window is valid
+        mid = low + (high - low) // 2    # safe midpoint (no overflow)
+        if nums[mid] == target:
+            return mid                   # bull's-eye
+        elif nums[mid] &lt; target:
+            low = mid + 1                # target is bigger, go right
+        else:
+            high = mid - 1               # target is smaller, go left
+    return -1                            # window emptied, target absent</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> the <span class="font-mono">low &lt;= high</span> condition and the <span class="font-mono">mid ± 1</span> updates work together. Because we exclude <span class="font-mono">mid</span> after checking it, the window strictly shrinks every iteration, so the loop always terminates.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+      <span class="text-ghmuted self-center">We halve the window each step; only two pointers are stored.</span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 35 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 35 · Search Insert Position</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+    </div>
+    <p class="text-ghmuted mb-4">Return the index of the target if found; otherwise return the index where it <em>would</em> be inserted to keep the array sorted.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Reframe it.</span> "Where would it go?" is exactly the <span class="text-ghtext">lower bound</span>: the first index whose value is <span class="font-mono">&gt;= target</span>. If the target exists, that index holds it; if not, that's the insert slot.</li>
+        <li><span class="text-ghtext">Use a half-open window.</span> Set <span class="font-mono">low = 0</span>, <span class="font-mono">high = len(nums)</span> (note: <em>len</em>, not len-1). The answer can legitimately be <span class="font-mono">len</span> when the target is larger than everything.</li>
+        <li><span class="text-ghtext">Loop with <span class="font-mono">low &lt; high</span>.</span> With a half-open range <span class="font-mono">[low, high)</span> we stop when they meet — that meeting point is the boundary.</li>
+        <li><span class="text-ghtext">Shrink toward the boundary.</span> If <span class="font-mono">nums[mid] &lt; target</span>, mid can't be the answer &rarr; <span class="font-mono">low = mid + 1</span>. Otherwise mid <em>might</em> be the answer, so keep it &rarr; <span class="font-mono">high = mid</span> (don't do <span class="font-mono">-1</span>!).</li>
+        <li><span class="text-ghtext">Return <span class="font-mono">low</span>.</span> When the loop ends, <span class="font-mono">low == high</span> sits exactly on the first index that is not too small.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def searchInsert(nums, target):
+    low, high = 0, len(nums)             # high = len(nums): insert slot can be at the end
+    while low &lt; high:                    # half-open window [low, high)
+        mid = low + (high - low) // 2
+        if nums[mid] &lt; target:
+            low = mid + 1                # mid too small, exclude it
+        else:
+            high = mid                   # mid could be the boundary, keep it
+    return low                           # first index with nums[i] &gt;= target</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> this is the <span class="text-ghtext">"find the boundary"</span> flavor. Notice the differences from LC 704: <span class="font-mono">high = len(nums)</span>, <span class="font-mono">while low &lt; high</span>, and <span class="font-mono">high = mid</span> (not <span class="font-mono">mid - 1</span>). Getting these three details right is what separates a correct bound search from an off-by-one bug.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <!-- nuance -->
+  <div class="reveal border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="font-bold text-ghwarning mb-2">⚠️ The nuance that trips everyone: <span class="font-mono">low &lt;= high</span> vs <span class="font-mono">low &lt; high</span></p>
+    <p class="text-sm text-ghtext leading-relaxed">Use <span class="font-mono">while low &lt;= high</span> with an <em>inclusive</em> window <span class="font-mono">[low, high]</span> and <span class="font-mono">high = len-1</span> when you're checking for an <span class="text-ghtext font-semibold">exact match</span> (LC 704). Use <span class="font-mono">while low &lt; high</span> with a <em>half-open</em> window <span class="font-mono">[low, high)</span> and <span class="font-mono">high = mid</span> when you're finding a <span class="text-ghtext font-semibold">boundary / first-true index</span> (LC 35, and most of the patterns below). Mixing the two is the #1 source of infinite loops and off-by-one errors. Pick one style per problem and keep it consistent.</p>
+  </div>
+</section>
+
+<!-- ============ PATTERN 2: BOUNDS ============ -->
+<section id="p2" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-12 border-t border-ghborder">
+  <div class="reveal flex items-start gap-4 mb-6">
+    <div class="text-4xl">📐</div>
+    <div>
+      <div class="text-xs font-mono text-ghmuted">SUB-PATTERN 02</div>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-ghtext">First / Last Occurrence &amp; Bounds</h3>
+      <p class="lead mt-1">Handle duplicates and find <span class="text-ghtext">boundaries</span>: lower bound, upper bound, left-most vs right-most.</p>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-2">🧠 Intuition</h4>
+    <p class="text-ghmuted leading-relaxed">Plain binary search finds <em>some</em> occurrence of a duplicated value, but you can't tell if it's the first or the last. The fix: instead of stopping at the first match, <span class="text-ghtext">keep pushing toward the edge</span>. To find the <span class="text-ghsuccess font-semibold">first</span> occurrence, whenever you see a value <span class="font-mono">&gt;= target</span> you don't stop — you nudge <span class="font-mono">high</span> leftward to see if an earlier one exists. This "greedy toward the boundary" move is the whole trick.</p>
+    <p class="text-ghmuted leading-relaxed mt-3">Two names you must know: <span class="text-ghaccent font-semibold">lower bound</span> = first index with value <span class="font-mono">&gt;= target</span>. <span class="text-ghaccent font-semibold">upper bound</span> = first index with value <span class="font-mono">&gt; target</span>. Almost every "count / range / insert" question is one of these two in disguise.</p>
+  </div>
+
+  <div class="reveal border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-3">🔎 When to use it — recognition cues</h4>
+    <ul class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ghmuted">
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> The array is sorted but <span class="text-ghtext">contains duplicates</span>.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Asks for the <span class="text-ghtext">first / last / count</span> of a value, or a range <span class="font-mono">[first, last]</span>.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> "How many elements are <span class="font-mono">&lt; x</span> / <span class="font-mono">&lt;= x</span>?" &rarr; a bound gives the count directly.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> "Left-most / right-most insertion point" (Python's <span class="font-mono">bisect_left / bisect_right</span>).</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> A monotonic <span class="text-ghtext">true/false boundary</span> — "find the first version that is bad".</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> You can phrase it as "first index where a condition becomes true".</li>
+    </ul>
+  </div>
+
+  <!-- visual: lower/upper bound over duplicates -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <p class="text-sm font-semibold text-ghtext mb-3">Lower &amp; upper bound of <span class="font-mono text-ghwarning">4</span> in <span class="font-mono">[2, 4, 4, 4, 7, 9]</span></p>
+    <div class="overflow-x-auto pb-1">
+      <div class="min-w-max mx-auto" style="display:grid;grid-auto-flow:column;gap:6px;grid-template-columns:repeat(6,minmax(46px,1fr));">
+        <div class="text-center text-[11px] font-bold text-ghmuted">&nbsp;</div>
+        <div class="text-center text-[11px] font-bold text-ghsuccess">lower ▾</div>
+        <div class="text-center text-[11px] font-bold text-ghmuted">&nbsp;</div>
+        <div class="text-center text-[11px] font-bold text-ghmuted">&nbsp;</div>
+        <div class="text-center text-[11px] font-bold text-ghaccent">upper ▾</div>
+        <div class="text-center text-[11px] font-bold text-ghmuted">&nbsp;</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">2</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghsuccess bg-ghsuccess/15 font-mono text-ghsuccess font-bold">4</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghwarning/50 bg-ghwarning/10 font-mono text-ghwarning">4</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghwarning/50 bg-ghwarning/10 font-mono text-ghwarning">4</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghaccent bg-ghaccent/15 font-mono text-ghaccent font-bold">7</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-ghmuted">9</div>
+      </div>
+    </div>
+    <p class="text-xs text-ghmuted mt-3 text-center"><span class="text-ghsuccess">lower_bound(4) = 1</span> (first index whose value is <span class="font-mono">&ge; 4</span>) &nbsp;·&nbsp; <span class="text-ghaccent">upper_bound(4) = 4</span> (first index whose value is <span class="font-mono">&gt; 4</span>). Count of 4's = <span class="text-ghtext font-mono">upper − lower = 3</span>.</p>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 34 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 34 · Find First and Last Position of Element in Sorted Array</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">Given a sorted array with possible duplicates, return the <span class="font-mono">[first, last]</span> indices of <span class="font-mono text-ghaccent">target</span>, or <span class="font-mono">[-1, -1]</span> if absent. Must run in O(log n).</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Two boundaries, one tool.</span> The first position is <span class="text-ghtext">lower_bound(target)</span>. The last position is <span class="text-ghtext">lower_bound(target + 1) − 1</span> — the index just before where <span class="font-mono">target+1</span> would start.</li>
+        <li><span class="text-ghtext">Build one reusable helper.</span> Write <span class="font-mono">lower_bound(x)</span> = first index with <span class="font-mono">nums[i] &gt;= x</span> using the half-open template. Call it twice — no need for separate "find first" and "find last" code.</li>
+        <li><span class="text-ghtext">Check existence.</span> After computing <span class="font-mono">left</span>, verify it's in range <em>and</em> <span class="font-mono">nums[left] == target</span>. If not, the target never appears &rarr; return <span class="font-mono">[-1, -1]</span>.</li>
+        <li><span class="text-ghtext">Why <span class="font-mono">target + 1</span>?</span> Since values are integers, everything equal to <span class="font-mono">target</span> sits strictly before everything <span class="font-mono">&gt;= target+1</span>. So <span class="font-mono">lower_bound(target+1)</span> lands just past the last target.</li>
+        <li><span class="text-ghtext">Edge cases.</span> Empty array &rarr; both bounds are 0, existence check fails. All elements equal to target &rarr; left = 0, right = len − 1.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def searchRange(nums, target):
+    def lower_bound(x):
+        # first index i with nums[i] &gt;= x  (returns len(nums) if none)
+        low, high = 0, len(nums)
+        while low &lt; high:
+            mid = low + (high - low) // 2
+            if nums[mid] &lt; x:
+                low = mid + 1            # mid too small, discard it
+            else:
+                high = mid               # mid might qualify, keep it
+        return low
+
+    left = lower_bound(target)
+    # target absent: nothing &gt;= target, or the boundary value isn't target
+    if left == len(nums) or nums[left] != target:
+        return [-1, -1]
+
+    right = lower_bound(target + 1) - 1  # last index equal to target
+    return [left, right]</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> the single <span class="font-mono">lower_bound</span> helper is the star. The clever <span class="font-mono">lower_bound(target + 1) - 1</span> turns "find the last occurrence" into another lower-bound call, so you only maintain one correct template.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+      <span class="text-ghmuted self-center">Two independent log-n searches = still O(log n).</span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 278 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 278 · First Bad Version</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+    </div>
+    <p class="text-ghmuted mb-4">Versions <span class="font-mono">1..n</span> were all good until one became bad; every version after it is also bad. Using an API <span class="font-mono">isBadVersion(v)</span>, find the first bad version with as few calls as possible.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">See the monotonic flip.</span> The sequence of results is <span class="font-mono text-ghsuccess">good good good</span> <span class="font-mono text-ghwarning">bad bad bad</span> — it flips false&rarr;true exactly once and never flips back. That monotonicity is the green light for binary search, even though there's no array to look at.</li>
+        <li><span class="text-ghtext">This is "find first true".</span> We want the leftmost index where <span class="font-mono">isBadVersion</span> becomes True — literally a lower bound over a boolean predicate.</li>
+        <li><span class="text-ghtext">Search space.</span> The version numbers themselves: <span class="font-mono">low = 1</span>, <span class="font-mono">high = n</span>.</li>
+        <li><span class="text-ghtext">Shrink correctly.</span> If <span class="font-mono">mid</span> is bad, the first bad version is <span class="font-mono">mid</span> or earlier &rarr; <span class="font-mono">high = mid</span> (keep mid). If <span class="font-mono">mid</span> is good, the first bad is strictly later &rarr; <span class="font-mono">low = mid + 1</span>.</li>
+        <li><span class="text-ghtext">Why not <span class="font-mono">low &lt;= high</span>?</span> With <span class="font-mono">high = mid</span> (keeping mid), the <span class="font-mono">low &lt; high</span> form converges cleanly to the boundary and can't loop forever.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python"># The API isBadVersion(version) -&gt; bool is provided.
+
+def firstBadVersion(n):
+    low, high = 1, n
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if isBadVersion(mid):
+            high = mid           # mid might be the first bad, keep it
+        else:
+            low = mid + 1        # mid is good, first bad is to the right
+    return low                   # low == high == first bad version</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> notice this is the identical skeleton to <span class="font-mono">lower_bound</span> — only the test changed from <span class="font-mono">nums[mid] &lt; x</span> to <span class="font-mono">isBadVersion(mid)</span>. Recognizing that "first true" and "lower bound" are the <em>same pattern</em> is a huge unlock.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+      <span class="text-ghmuted self-center">~log₂(n) API calls instead of n.</span>
+    </div>
+  </div>
+
+  <div class="reveal border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="font-bold text-ghwarning mb-2">⚠️ Left bias vs right bias</p>
+    <p class="text-sm text-ghtext leading-relaxed"><span class="text-ghtext font-semibold">Lower bound (left-most):</span> when <span class="font-mono">nums[mid] &gt;= x</span>, move <span class="font-mono">high = mid</span> — you pull toward the left. <span class="text-ghtext font-semibold">Upper bound (right-most):</span> when <span class="font-mono">nums[mid] &lt;= x</span>, move <span class="font-mono">low = mid + 1</span> — you pull toward the right, and the answer is <span class="font-mono">low</span> at the end. In Python these are exactly <span class="font-mono">bisect.bisect_left</span> and <span class="font-mono">bisect.bisect_right</span>. When in doubt on an interview, reach for the boundary template and adjust the comparison operator — don't reinvent it.</p>
+  </div>
+</section>
+
+<!-- ============ PATTERN 3: SEARCH ON THE ANSWER ============ -->
+<section id="p3" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-12 border-t border-ghborder">
+  <div class="reveal flex items-start gap-4 mb-6">
+    <div class="text-4xl">⚙️</div>
+    <div>
+      <div class="text-xs font-mono text-ghmuted">SUB-PATTERN 03</div>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-ghtext">Binary Search on the Answer</h3>
+      <p class="lead mt-1">No sorted array in sight — you <span class="text-ghtext">binary search over the range of possible answers</span> using a yes/no predicate.</p>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-2">🧠 Intuition</h4>
+    <p class="text-ghmuted leading-relaxed">Sometimes the answer is a <em>number</em> — a minimum speed, a maximum size, a smallest capacity — and directly computing it is hard. But answering a simpler question is easy: <span class="text-ghtext font-semibold">"Is candidate value X good enough?"</span> If "good enough" is <span class="text-ghaccent">monotonic</span> — once a value works, every larger (or smaller) value also works — then the space of candidates looks exactly like <span class="font-mono text-ghwarning">NO NO NO YES YES YES</span>. And finding where it flips is just binary search!</p>
+    <p class="text-ghmuted leading-relaxed mt-3">So you're not searching an array of data; you're searching the <span class="text-ghtext">number line of possible answers</span>, using a <span class="text-ghaccent font-semibold">feasibility function (predicate)</span> as your comparison.</p>
+  </div>
+
+  <div class="reveal border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-3">🔎 When to use it — recognition cues</h4>
+    <ul class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ghmuted">
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Asks for the <span class="text-ghtext">minimum / maximum value that satisfies a condition</span>.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Phrases like "smallest X such that...", "largest X so that...", "minimum time / speed / capacity".</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> You can write a fast <span class="text-ghtext">check(X) &rarr; True/False</span> that is <span class="text-ghtext">monotonic</span> in X.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> The answer lives in an obvious numeric range <span class="font-mono">[lo, hi]</span> you can bound.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Brute-forcing every candidate would be too slow, but checking one is cheap.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Keywords: "split into k groups", "within D days", "at speed such that...".</li>
+    </ul>
+  </div>
+
+  <!-- visual: monotonic predicate line -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <p class="text-sm font-semibold text-ghtext mb-3">The feasibility line is monotonic — search for the flip</p>
+    <div class="overflow-x-auto pb-1">
+      <div class="min-w-max mx-auto" style="display:grid;grid-auto-flow:column;gap:5px;grid-template-columns:repeat(8,minmax(40px,1fr));">
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-xs text-ghmuted">NO</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-xs text-ghmuted">NO</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-xs text-ghmuted">NO</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghbg font-mono text-xs text-ghmuted">NO</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghsuccess bg-ghsuccess/20 font-mono text-xs text-ghsuccess font-bold">YES</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghsuccess/10 font-mono text-xs text-ghsuccess">YES</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghsuccess/10 font-mono text-xs text-ghsuccess">YES</div>
+        <div class="h-10 flex items-center justify-center rounded-md border border-ghborder bg-ghsuccess/10 font-mono text-xs text-ghsuccess">YES</div>
+      </div>
+    </div>
+    <p class="text-xs text-ghmuted mt-3 text-center">Candidate answers get larger &rarr;. The <span class="text-ghsuccess font-semibold">first YES</span> is the minimum feasible value — that's what a minimization "search on the answer" returns.</p>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 875 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 875 · Koko Eating Bananas</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">Koko eats bananas at speed <span class="font-mono">k</span> per hour. Each hour she picks one pile and eats up to <span class="font-mono">k</span> from it (leftovers wait for the next hour). Given <span class="font-mono">piles</span> and <span class="font-mono">h</span> hours, find the <span class="text-ghtext">minimum</span> speed <span class="font-mono">k</span> to finish in time.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Identify the unknown.</span> The answer is a <em>number</em> (a speed), and it says "minimum" — a strong "search on the answer" tell.</li>
+        <li><span class="text-ghtext">Find monotonicity.</span> If Koko can finish at speed <span class="font-mono">k</span>, she can definitely finish at any faster speed. So feasibility is monotonic: <span class="font-mono text-ghwarning">too slow</span> ... <span class="font-mono text-ghsuccess">fast enough</span>. We want the first "fast enough".</li>
+        <li><span class="text-ghtext">Write the predicate.</span> At speed <span class="font-mono">k</span>, a pile of size <span class="font-mono">p</span> takes <span class="font-mono">ceil(p / k)</span> hours. Sum over piles; feasible if total <span class="font-mono">&lt;= h</span>. (Use integer ceil <span class="font-mono">(p + k - 1) // k</span> to dodge float errors.)</li>
+        <li><span class="text-ghtext">Bound the search space.</span> Slowest sensible speed is <span class="font-mono">1</span>. Fastest ever needed is <span class="font-mono">max(piles)</span> — at that speed every pile takes exactly one hour. So <span class="font-mono">low = 1</span>, <span class="font-mono">high = max(piles)</span>.</li>
+        <li><span class="text-ghtext">Binary search for the boundary.</span> This is "first feasible", i.e. lower bound over the predicate: if <span class="font-mono">mid</span> works, try slower (<span class="font-mono">high = mid</span>); else go faster (<span class="font-mono">low = mid + 1</span>).</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def minEatingSpeed(piles, h):
+    def hours_at(speed):
+        # ceil(p / speed) via integer math, summed over all piles
+        return sum((p + speed - 1) // speed for p in piles)
+
+    low, high = 1, max(piles)            # candidate speeds
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if hours_at(mid) &lt;= h:
+            high = mid                   # fast enough: try to go slower
+        else:
+            low = mid + 1                # too slow: must go faster
+    return low                           # smallest speed that finishes in time</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> <span class="font-mono">hours_at</span> is the predicate engine, and the loop is the boundary template again. The only creative work is (a) recognizing monotonicity and (b) bounding <span class="font-mono">[1, max(piles)]</span>.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(n · log(max(piles)))</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+      <span class="text-ghmuted self-center">log candidate speeds, each checked in O(n).</span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 1011 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 1011 · Capacity To Ship Packages Within D Days</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">Packages must ship <span class="text-ghtext">in order</span> within <span class="font-mono">days</span> days. Each day the ship loads packages (in order) up to its capacity. Find the <span class="text-ghtext">minimum</span> ship capacity that gets everything shipped in time.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Same shape as Koko.</span> Answer is a number ("minimum capacity") with monotonic feasibility — a bigger ship can always do whatever a smaller ship can.</li>
+        <li><span class="text-ghtext">Predicate.</span> Given a capacity <span class="font-mono">cap</span>, greedily fill days: add packages until the next one would overflow, then start a new day. Count days used; feasible if <span class="font-mono">days_used &lt;= days</span>.</li>
+        <li><span class="text-ghtext">Bound the range carefully.</span> The capacity must be at least <span class="font-mono">max(weights)</span> (otherwise the heaviest package never fits). At most it's <span class="font-mono">sum(weights)</span> (ship everything in a single day). So <span class="font-mono">low = max(weights)</span>, <span class="font-mono">high = sum(weights)</span>.</li>
+        <li><span class="text-ghtext">Why <span class="font-mono">low = max(weights)</span>?</span> This is the subtle part. Any capacity below the largest single package is infeasible <em>forever</em>, so starting there keeps the predicate cleanly monotonic across the whole range.</li>
+        <li><span class="text-ghtext">Search for first feasible.</span> If <span class="font-mono">mid</span> ships in time, try a smaller ship (<span class="font-mono">high = mid</span>); otherwise enlarge it (<span class="font-mono">low = mid + 1</span>).</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def shipWithinDays(weights, days):
+    def days_at(cap):
+        d, load = 1, 0                   # start on day 1
+        for w in weights:
+            if load + w &gt; cap:           # won't fit today
+                d += 1                   # roll over to a new day
+                load = 0
+            load += w
+        return d
+
+    low, high = max(weights), sum(weights)   # capacity range
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if days_at(mid) &lt;= days:
+            high = mid                   # fits in time: try a smaller ship
+        else:
+            low = mid + 1                # too small: need more capacity
+    return low                           # minimum workable capacity</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> the greedy <span class="font-mono">days_at</span> is the predicate; the loop is identical to Koko. Master one "search on the answer" problem and you've basically solved the whole family — only the predicate and bounds change.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(n · log(sum))</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <div class="reveal border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="font-bold text-ghwarning mb-2">⚠️ The 3-question checklist for "search on the answer"</p>
+    <p class="text-sm text-ghtext leading-relaxed">Before writing code, answer these: <span class="text-ghtext font-semibold">(1) What single number am I searching for?</span> <span class="text-ghtext font-semibold">(2) What are its tight lower and upper bounds?</span> <span class="text-ghtext font-semibold">(3) Is <span class="font-mono">check(x)</span> monotonic</span> — does "works" stay "works" as x grows (for min problems) or shrinks (for max problems)? If you're <em>maximizing</em>, the feasibility line reads <span class="font-mono">YES YES NO NO</span>, so you keep the last YES: when feasible, <span class="font-mono">low = mid</span> (with an upper-mid <span class="font-mono">mid = low + (high - low + 1)//2</span> to avoid getting stuck).</p>
+  </div>
+</section>
+
+<!-- ============ PATTERN 4: ROTATED SORTED ARRAY ============ -->
+<section id="p4" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-12 border-t border-ghborder">
+  <div class="reveal flex items-start gap-4 mb-6">
+    <div class="text-4xl">🔄</div>
+    <div>
+      <div class="text-xs font-mono text-ghmuted">SUB-PATTERN 04</div>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-ghtext">Search in Rotated Sorted Array</h3>
+      <p class="lead mt-1">A sorted array spun around an unknown pivot. Still O(log n) — you just need one more decision.</p>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-2">🧠 Intuition</h4>
+    <p class="text-ghmuted leading-relaxed">Take a sorted array and rotate it: <span class="font-mono">[0,1,2,4,5,6,7]</span> becomes <span class="font-mono">[4,5,6,7,0,1,2]</span>. It's no longer globally sorted, but here's the magic: <span class="text-ghtext font-semibold">at least one half around any midpoint is still perfectly sorted</span>. So each step you first figure out <em>which</em> half is the clean sorted one, check whether the target falls inside that clean range, and discard accordingly. You still throw away half every time.</p>
+  </div>
+
+  <div class="reveal border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-3">🔎 When to use it — recognition cues</h4>
+    <ul class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ghmuted">
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Array was sorted, then <span class="text-ghtext">rotated at an unknown pivot</span>.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Still requires <span class="text-ghtext">O(log n)</span> — a linear scan is explicitly disallowed.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Find a target, OR find the minimum / the pivot / rotation count.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Watch for the twist: "the array <span class="text-ghtext">may contain duplicates</span>" (harder — see the note).</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> A single "break point" exists where order wraps around.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Comparing <span class="font-mono">nums[mid]</span> to an endpoint reveals which side is sorted.</li>
+    </ul>
+  </div>
+
+  <!-- visual: rotated array with pivot -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <p class="text-sm font-semibold text-ghtext mb-3"><span class="font-mono">[4, 5, 6, 7, 0, 1, 2]</span> — sorted, then rotated. The pivot (minimum) is the wrap point.</p>
+    <div class="overflow-x-auto pb-1">
+      <div class="min-w-max mx-auto" style="display:grid;grid-auto-flow:column;gap:6px;grid-template-columns:repeat(7,minmax(46px,1fr));">
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghaccent/60 bg-ghaccent/10 font-mono text-ghtext">4</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghaccent/60 bg-ghaccent/10 font-mono text-ghtext">5</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghaccent/60 bg-ghaccent/10 font-mono text-ghtext">6</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghaccent/60 bg-ghaccent/10 font-mono text-ghtext">7</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghwarning bg-ghwarning/20 font-mono text-ghwarning font-bold">0</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghsuccess/60 bg-ghsuccess/10 font-mono text-ghtext">1</div>
+        <div class="h-11 flex items-center justify-center rounded-md border border-ghsuccess/60 bg-ghsuccess/10 font-mono text-ghtext">2</div>
+      </div>
+    </div>
+    <p class="text-xs text-ghmuted mt-3 text-center"><span class="text-ghaccent">Left block (4→7)</span> is sorted and all &gt; pivot. <span class="text-ghsuccess">Right block (1→2)</span> is sorted and all &lt; pivot. The <span class="text-ghwarning font-semibold">pivot 0</span> is the single point where <span class="font-mono">nums[i] &gt; nums[i+1]</span>.</p>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 33 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 33 · Search in Rotated Sorted Array</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">A sorted array of <span class="text-ghtext">distinct</span> values was rotated. Find the index of <span class="font-mono">target</span>, or <span class="font-mono">-1</span>, in O(log n).</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Standard window.</span> Inclusive <span class="font-mono">[low, high]</span> with <span class="font-mono">while low &lt;= high</span> because we want an exact index.</li>
+        <li><span class="text-ghtext">Check mid first.</span> If <span class="font-mono">nums[mid] == target</span>, return mid immediately.</li>
+        <li><span class="text-ghtext">Which half is sorted?</span> If <span class="font-mono">nums[low] &lt;= nums[mid]</span>, the <span class="text-ghaccent">left half is sorted</span>. Otherwise the <span class="text-ghsuccess">right half is sorted</span>. Exactly one is always true.</li>
+        <li><span class="text-ghtext">Is the target in the sorted half?</span> If the left is sorted and <span class="font-mono">nums[low] &lt;= target &lt; nums[mid]</span>, the target must be there &rarr; <span class="font-mono">high = mid - 1</span>; else it's in the messy half &rarr; <span class="font-mono">low = mid + 1</span>. Mirror the logic for a sorted right half.</li>
+        <li><span class="text-ghtext">Why this works.</span> We only ever range-check against a <em>sorted</em> half, where <span class="font-mono">a &lt;= x &lt; b</span> is reliable. The rotated half is handled by elimination.</li>
+        <li><span class="text-ghtext">Edge cases.</span> Not rotated at all (still sorted) — the "left is sorted" branch just behaves like classic search. Single element, target absent — handled by the loop ending.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def search(nums, target):
+    low, high = 0, len(nums) - 1
+    while low &lt;= high:
+        mid = low + (high - low) // 2
+        if nums[mid] == target:
+            return mid
+
+        if nums[low] &lt;= nums[mid]:                  # left half [low..mid] is sorted
+            if nums[low] &lt;= target &lt; nums[mid]:     # target lies inside sorted left
+                high = mid - 1
+            else:
+                low = mid + 1                       # otherwise search the right
+        else:                                       # right half [mid..high] is sorted
+            if nums[mid] &lt; target &lt;= nums[high]:    # target lies inside sorted right
+                low = mid + 1
+            else:
+                high = mid - 1                      # otherwise search the left
+    return -1</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> the pivotal line is <span class="font-mono">nums[low] &lt;= nums[mid]</span> — it tells you which half you can trust. Python's chained comparison <span class="font-mono">a &lt;= target &lt; b</span> makes the range check read like math.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 153 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 153 · Find Minimum in Rotated Sorted Array</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">A sorted array of distinct values was rotated. Return the <span class="text-ghtext">minimum</span> element (which is exactly the pivot) in O(log n).</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">The minimum is the pivot.</span> It's the only element smaller than its neighbor before it — the wrap point.</li>
+        <li><span class="text-ghtext">Compare mid to the right end, not the left.</span> Comparing <span class="font-mono">nums[mid]</span> with <span class="font-mono">nums[high]</span> reliably tells you which side holds the minimum.</li>
+        <li><span class="text-ghtext">Decide the half.</span> If <span class="font-mono">nums[mid] &gt; nums[high]</span>, the array "drops" somewhere to the right of mid, so the minimum is strictly right &rarr; <span class="font-mono">low = mid + 1</span>. Otherwise mid could itself be the minimum &rarr; <span class="font-mono">high = mid</span> (keep it).</li>
+        <li><span class="text-ghtext">Loop with <span class="font-mono">low &lt; high</span>.</span> Boundary style: we're converging on a single index, not matching a value. When <span class="font-mono">low == high</span>, that's the pivot.</li>
+        <li><span class="text-ghtext">Why compare to <span class="font-mono">high</span> and not <span class="font-mono">low</span>?</span> Comparing to <span class="font-mono">low</span> is ambiguous when the sub-array is already sorted; comparing to <span class="font-mono">high</span> stays unambiguous in every case.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def findMin(nums):
+    low, high = 0, len(nums) - 1
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if nums[mid] &gt; nums[high]:
+            low = mid + 1        # drop is to the right, min is there
+        else:
+            high = mid           # mid could be the min, keep it
+    return nums[low]             # low == high points at the pivot / minimum</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> just five lines of logic, and the whole correctness hinges on comparing against <span class="font-mono">nums[high]</span>. This same routine finds the pivot index, which you can reuse to "un-rotate" for other queries.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <div class="reveal border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="font-bold text-ghwarning mb-2">⚠️ Sub-sub pattern: what if there are duplicates? (LeetCode 81 / 154)</p>
+    <p class="text-sm text-ghtext leading-relaxed">Duplicates break the "which half is sorted?" test, because you can hit <span class="font-mono">nums[low] == nums[mid] == nums[high]</span> and genuinely not know which side is ordered (e.g. <span class="font-mono">[3,3,1,3]</span>). The fix: when the endpoints and mid are equal, you can't decide, so <span class="text-ghtext font-semibold">shrink both ends</span> — <span class="font-mono">low += 1</span> and <span class="font-mono">high -= 1</span> — and continue. This handles the ambiguity but degrades the worst case to <span class="font-mono text-ghwarning">O(n)</span> (imagine an array of all equal values). It's the classic example of duplicates costing you the log-time guarantee.</p>
+  </div>
+</section>
+
+<!-- ============ PATTERN 5: PEAK ELEMENT ============ -->
+<section id="p5" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-12 border-t border-ghborder">
+  <div class="reveal flex items-start gap-4 mb-6">
+    <div class="text-4xl">⛰️</div>
+    <div>
+      <div class="text-xs font-mono text-ghmuted">SUB-PATTERN 05</div>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-ghtext">Find Peak Element</h3>
+      <p class="lead mt-1">Binary search on an <span class="text-ghtext">unsorted</span> array — by following the slope uphill.</p>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-2">🧠 Intuition</h4>
+    <p class="text-ghmuted leading-relaxed">Here's the surprise: the array doesn't need to be sorted. Imagine standing on a hillside in fog. You can't see the summit, but you can feel the <span class="text-ghtext font-semibold">slope under your feet</span>. If the ground rises to your right, walk right — a peak must be that way (worst case, the array edge acts like a cliff, guaranteeing a peak exists). If it falls to your right, a peak is at your feet or behind you. Following the slope, you halve the terrain each step until you're standing on a peak.</p>
+    <p class="text-ghmuted leading-relaxed mt-3">The slope <span class="font-mono">nums[mid]</span> vs <span class="font-mono">nums[mid+1]</span> acts as our "which half" oracle — no global sortedness required, just a local direction.</p>
+  </div>
+
+  <div class="reveal border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-3">🔎 When to use it — recognition cues</h4>
+    <ul class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ghmuted">
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Array is <span class="text-ghtext">unimodal / bitonic / a "mountain"</span> — up then down.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Asks for a <span class="text-ghtext">peak / valley / turning point</span>, not an exact value.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> "An element strictly greater than its neighbors" — return <span class="text-ghtext">any</span> peak.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Requires <span class="text-ghtext">O(log n)</span> even though the data isn't sorted.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> You have a <span class="text-ghtext">local direction signal</span> (slope) that points toward the answer.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Edges behave like <span class="font-mono">-∞</span> (guaranteeing a peak exists inside).</li>
+    </ul>
+  </div>
+
+  <!-- visual: mountain -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <p class="text-sm font-semibold text-ghtext mb-4">Follow the slope toward the peak of <span class="font-mono">[1, 3, 5, 8, 6, 2]</span></p>
+    <div class="flex items-end justify-center gap-2 h-40">
+      <div class="flex flex-col items-center gap-1"><div class="w-10 bg-ghaccent/30 border border-ghaccent/50 rounded-t" style="height:20px"></div><span class="text-xs font-mono text-ghmuted">1</span></div>
+      <div class="flex flex-col items-center gap-1"><div class="w-10 bg-ghaccent/30 border border-ghaccent/50 rounded-t" style="height:44px"></div><span class="text-xs font-mono text-ghmuted">3</span></div>
+      <div class="flex flex-col items-center gap-1"><div class="w-10 bg-ghaccent/30 border border-ghaccent/50 rounded-t" style="height:68px"></div><span class="text-xs font-mono text-ghmuted">5</span></div>
+      <div class="flex flex-col items-center gap-1"><div class="w-10 bg-ghsuccess border border-ghsuccess rounded-t pulse-anim" style="height:108px"></div><span class="text-xs font-mono text-ghsuccess font-bold">8 ▲</span></div>
+      <div class="flex flex-col items-center gap-1"><div class="w-10 bg-ghaccent/30 border border-ghaccent/50 rounded-t" style="height:80px"></div><span class="text-xs font-mono text-ghmuted">6</span></div>
+      <div class="flex flex-col items-center gap-1"><div class="w-10 bg-ghaccent/30 border border-ghaccent/50 rounded-t" style="height:28px"></div><span class="text-xs font-mono text-ghmuted">2</span></div>
+    </div>
+    <p class="text-xs text-ghmuted mt-4 text-center">At any mid: if the next bar is <span class="text-ghsuccess">taller</span>, the peak is to the right; if it's <span class="text-ghaccent">shorter</span>, the peak is here or to the left.</p>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 162 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 162 · Find Peak Element</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">A peak is an element strictly greater than its neighbors; <span class="font-mono">nums[-1]</span> and <span class="font-mono">nums[n]</span> are treated as <span class="font-mono">-∞</span>. Adjacent elements differ. Return the index of <span class="text-ghtext">any</span> peak in O(log n).</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Not sorted, but has direction.</span> "Return any peak" + "O(log n)" screams binary search. The slope between neighbors is the signal we exploit.</li>
+        <li><span class="text-ghtext">Window &amp; loop.</span> Use <span class="font-mono">[low, high]</span> with <span class="font-mono">while low &lt; high</span> — we're converging on one index (a peak), not matching a value.</li>
+        <li><span class="text-ghtext">Read the slope at mid.</span> Compare <span class="font-mono">nums[mid]</span> with its right neighbor <span class="font-mono">nums[mid+1]</span> (always valid because <span class="font-mono">mid &lt; high</span>).</li>
+        <li><span class="text-ghtext">Go uphill.</span> If <span class="font-mono">nums[mid] &lt; nums[mid+1]</span> we're ascending &rarr; a peak lies to the right &rarr; <span class="font-mono">low = mid + 1</span>. Otherwise we're descending (or at a local top) &rarr; a peak is mid or to its left &rarr; <span class="font-mono">high = mid</span>.</li>
+        <li><span class="text-ghtext">Why a peak is guaranteed.</span> Because the edges act as <span class="font-mono">-∞</span>, whichever direction you climb eventually hits a boundary and must turn down — so a peak always exists in the half you keep.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def findPeakElement(nums):
+    low, high = 0, len(nums) - 1
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if nums[mid] &lt; nums[mid + 1]:
+            low = mid + 1        # ascending slope, climb right
+        else:
+            high = mid           # descending slope, peak is mid or left
+    return low                   # low == high sits on a peak</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> the comparison <span class="font-mono">nums[mid] &lt; nums[mid+1]</span> replaces the usual "target vs mid" test. Using <span class="font-mono">low &lt; high</span> keeps <span class="font-mono">mid+1</span> in range so we never read past the end.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 852 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 852 · Peak Index in a Mountain Array</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">A mountain array strictly increases to a single peak, then strictly decreases. Return the index of that peak in O(log n).</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Same engine, cleaner guarantee.</span> A mountain array is a special peak problem with exactly <em>one</em> peak, so the identical slope-following search applies.</li>
+        <li><span class="text-ghtext">Slope test.</span> If <span class="font-mono">arr[mid] &lt; arr[mid+1]</span> we're still on the way up &rarr; go right. Else we've crested and are heading down &rarr; the peak is mid or to the left.</li>
+        <li><span class="text-ghtext">Converge.</span> <span class="font-mono">while low &lt; high</span> with <span class="font-mono">low = mid+1</span> / <span class="font-mono">high = mid</span> squeezes down to the unique summit.</li>
+        <li><span class="text-ghtext">No "not found" case.</span> The problem promises a mountain, so a peak always exists — no special handling needed.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def peakIndexInMountainArray(arr):
+    low, high = 0, len(arr) - 1
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if arr[mid] &lt; arr[mid + 1]:
+            low = mid + 1        # still climbing, peak is to the right
+        else:
+            high = mid           # descending, peak is mid or left
+    return low                   # the single summit</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> byte-for-byte the same as LC 162. Recognizing that "mountain peak" and "any peak" are the <em>same</em> search saves you from memorizing two solutions.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log n)</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <div class="reveal border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="font-bold text-ghwarning mb-2">⚠️ The mental model: "monotonic predicate", not "sorted array"</p>
+    <p class="text-sm text-ghtext leading-relaxed">Peak-finding is proof that binary search's real requirement isn't a sorted array — it's a <span class="text-ghtext font-semibold">binary decision that reliably points you to the correct half</span>. Here that decision is "am I going uphill?" As long as such a monotonic-in-effect signal exists, you can binary search. Keep this lens: whenever you can answer "which half?" correctly in O(1), reach for this pattern.</p>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- SUB-PATTERN 06 · Kth Smallest Element                          -->
+<!-- ============================================================= -->
+<section id="p6" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-12 border-t border-ghborder">
+  <div class="reveal flex items-start gap-4 mb-6">
+    <div class="text-4xl">🔢</div>
+    <div>
+      <div class="text-xs font-mono text-ghmuted">SUB-PATTERN 06</div>
+      <h3 class="text-2xl md:text-3xl font-extrabold text-ghtext">Kth Smallest Element</h3>
+      <p class="lead mt-1">Binary search the <span class="text-ghtext">range of values</span> — using a <span class="text-ghtext">counting</span> predicate instead of a yes/no one.</p>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-2">🧠 Intuition</h4>
+    <p class="text-ghmuted leading-relaxed">This is the "search on the answer" idea (Sub-Pattern 03) with a twist: the predicate <em class="text-ghtext not-italic">counts</em> rather than returning true/false. Pick a candidate value <span class="font-mono">x</span> from the value range and ask: <span class="text-ghtext font-semibold">"how many elements are &lt;= x?"</span> That count only ever grows as <span class="font-mono">x</span> grows — perfectly monotonic. So the smallest <span class="font-mono">x</span> whose count reaches <span class="font-mono">k</span> is exactly the k-th smallest element.</p>
+    <p class="text-ghmuted leading-relaxed mt-3">The magic is that you never sort or materialize all the values. You binary search the <span class="text-ghaccent font-semibold">numeric interval</span> <span class="font-mono">[min, max]</span>, and each step just needs a fast way to count "how many are &lt;= mid".</p>
+  </div>
+
+  <div class="reveal border border-ghborder rounded-xl p-6 mb-6">
+    <h4 class="font-bold text-ghtext mb-3">🔎 When to use it — recognition cues</h4>
+    <ul class="grid md:grid-cols-2 gap-x-6 gap-y-2 text-sm text-ghmuted">
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Asks for the <span class="text-ghtext">k-th smallest / largest</span> value, or a <span class="text-ghtext">median</span>.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Data is spread across a structure where <span class="text-ghtext">sorting everything is too slow</span> (a matrix, multiplication table, two arrays).</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> You can <span class="text-ghtext">count elements &lt;= x</span> quickly (better than O(N)).</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> The <span class="text-ghtext">value range</span> is known or boundable (min and max are reachable).</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> A heap solution exists but you want <span class="text-ghtext">O(log(range))</span> counting instead.</li>
+      <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> "Partition two sorted arrays" — a specialized cousin using index search.</li>
+    </ul>
+  </div>
+
+  <!-- visual: value-range search over a sorted matrix -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <p class="text-sm font-semibold text-ghtext mb-4">Searching the <span class="font-mono">value</span> range of a row/col-sorted matrix (k = 8 &rarr; answer 13)</p>
+    <div class="flex flex-col md:flex-row items-center justify-center gap-8">
+      <div>
+        <div class="grid grid-cols-3 gap-1.5 font-mono text-sm">
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghaccent/50 text-ghaccent">1</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghborder text-ghmuted">5</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghborder text-ghmuted">9</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghborder text-ghmuted">10</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghborder text-ghmuted">11</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghborder text-ghmuted">13</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghborder text-ghmuted">12</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghsuccess/20 border border-ghsuccess text-ghsuccess font-bold">13</div>
+          <div class="w-12 h-12 flex items-center justify-center rounded bg-ghbg border border-ghwarning/50 text-ghwarning">15</div>
+        </div>
+        <p class="text-xs text-ghmuted mt-2 text-center"><span class="text-ghaccent">low</span> = 1 (top-left) · <span class="text-ghwarning">high</span> = 15 (bottom-right)</p>
+      </div>
+      <div class="text-sm text-ghmuted max-w-xs space-y-2">
+        <p>Guess <span class="font-mono text-ghtext">mid = 8</span> &rarr; count(&lt;=8) = 2 &lt; 8 &rarr; too small, <span class="font-mono">low = 9</span>.</p>
+        <p>Guess <span class="font-mono text-ghtext">mid = 12</span> &rarr; count(&lt;=12) = 6 &lt; 8 &rarr; still low, <span class="font-mono">low = 13</span>.</p>
+        <p>Guess <span class="font-mono text-ghtext">mid = 13</span> &rarr; count(&lt;=13) = 8 &gt;= 8 &rarr; keep, <span class="font-mono">high = 13</span>.</p>
+        <p class="text-ghsuccess font-semibold">low == high == 13 &rarr; the 8th smallest.</p>
+      </div>
+    </div>
+    <p class="text-xs text-ghmuted mt-4 text-center">We converge on a <em>value</em>, and because a real matrix cell equals that value, the answer is always a genuine element.</p>
+  </div>
+
+  <!-- ===== EXAMPLE 1: LC 378 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 378 · Kth Smallest Element in a Sorted Matrix</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+    </div>
+    <p class="text-ghmuted mb-4">Given an <span class="font-mono">n x n</span> matrix where each row and each column is sorted ascending, return the k-th smallest element (in sorted order, counting duplicates). Aim to beat the O(n&sup2; log n) "flatten &amp; sort" approach.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Search values, not cells.</span> The answer is some number between <span class="font-mono">matrix[0][0]</span> (smallest) and <span class="font-mono">matrix[n-1][n-1]</span> (largest). That numeric interval is our search space.</li>
+        <li><span class="text-ghtext">Counting predicate.</span> For a candidate <span class="font-mono">x</span>, count how many elements are <span class="font-mono">&lt;= x</span>. This count is monotonic in <span class="font-mono">x</span>, so we can binary search for the first <span class="font-mono">x</span> whose count is <span class="font-mono">&gt;= k</span>.</li>
+        <li><span class="text-ghtext">Count in O(n) via a staircase.</span> Start at the bottom-left corner. If the cell is <span class="font-mono">&lt;= x</span>, then every cell above it in this column is too, so add <span class="font-mono">row + 1</span> and step right. Otherwise step up. Each move goes right or up once &rarr; O(n) per count.</li>
+        <li><span class="text-ghtext">Boundary template.</span> If <span class="font-mono">count &lt; k</span>, we need a bigger value &rarr; <span class="font-mono">low = mid + 1</span>. Else <span class="font-mono">high = mid</span>. Loop with <span class="font-mono">low &lt; high</span>.</li>
+        <li><span class="text-ghtext">Why the result is a real element.</span> When the loop ends, <span class="font-mono">low</span> is the smallest value with at least k elements below-or-equal — which is precisely the k-th smallest, and it must coincide with an actual matrix entry.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def kthSmallest(matrix, k):
+    n = len(matrix)
+
+    def count_less_equal(x):
+        count = 0
+        row, col = n - 1, 0            # start at bottom-left corner
+        while row &gt;= 0 and col &lt; n:
+            if matrix[row][col] &lt;= x:
+                count += row + 1       # this whole column up to row qualifies
+                col += 1               # step right to a larger column
+            else:
+                row -= 1               # step up to a smaller value
+        return count
+
+    low, high = matrix[0][0], matrix[n - 1][n - 1]
+    while low &lt; high:
+        mid = low + (high - low) // 2
+        if count_less_equal(mid) &lt; k:
+            low = mid + 1              # too few &lt;= mid, need a larger value
+        else:
+            high = mid                # enough &lt;= mid, mid may be the answer
+    return low                         # smallest value whose count reaches k</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> <span class="font-mono">count_less_equal</span> is the staircase counter (the only clever bit), and the outer loop is the same boundary template from Sub-Pattern 03. Total cost is <span class="font-mono">O(n · log(max - min))</span> — no full sort, no heap.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(n · log(max−min))</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <!-- ===== EXAMPLE 2: LC 4 ===== -->
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6 mb-6">
+    <div class="flex flex-wrap items-center gap-3 mb-3">
+      <h4 class="text-lg font-bold text-ghtext">LeetCode 4 · Median of Two Sorted Arrays</h4>
+      <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+    </div>
+    <p class="text-ghmuted mb-4">Given two sorted arrays, return the median of their combined set in <span class="font-mono">O(log(m + n))</span>. The median is really "the middle-k-th value", so this is the k-th-smallest family — solved by binary searching the <span class="text-ghtext">partition point</span> instead of a value.</p>
+
+    <div class="border border-ghborder rounded-lg p-4 mb-4 bg-ghbg/50">
+      <p class="font-semibold text-ghtext mb-2">🧩 Chain of thought</p>
+      <ol class="list-decimal list-inside space-y-1.5 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">Reframe as a partition.</span> Split the merged array into a left half and right half of the right sizes. If every element on the left is <span class="font-mono">&lt;=</span> every element on the right, the boundary sits exactly at the median.</li>
+        <li><span class="text-ghtext">Search the smaller array.</span> Choose <span class="font-mono">i</span> = how many elements to take from <span class="font-mono">nums1</span>; then <span class="font-mono">j = half - i</span> comes for free. Binary searching <span class="font-mono">i</span> over the shorter array gives <span class="font-mono">O(log(min(m, n)))</span>.</li>
+        <li><span class="text-ghtext">Four boundary values.</span> Look at <span class="font-mono">left1, right1</span> (around <span class="font-mono">i</span>) and <span class="font-mono">left2, right2</span> (around <span class="font-mono">j</span>). Use <span class="font-mono">-inf</span> / <span class="font-mono">+inf</span> sentinels when a side is empty so edge cases vanish.</li>
+        <li><span class="text-ghtext">Check &amp; move.</span> The cut is correct when <span class="font-mono">left1 &lt;= right2</span> and <span class="font-mono">left2 &lt;= right1</span>. If <span class="font-mono">left1 &gt; right2</span> we took too many from <span class="font-mono">nums1</span> &rarr; move <span class="font-mono">high = i - 1</span>; otherwise <span class="font-mono">low = i + 1</span>.</li>
+        <li><span class="text-ghtext">Read the median.</span> Odd total &rarr; <span class="font-mono">min(right1, right2)</span>. Even total &rarr; average the two middle values: <span class="font-mono">(max(left1, left2) + min(right1, right2)) / 2</span>.</li>
+      </ol>
+    </div>
+
+    <div class="code-block mb-4">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python">def findMedianSortedArrays(nums1, nums2):
+    if len(nums1) &gt; len(nums2):          # always binary search the smaller array
+        nums1, nums2 = nums2, nums1
+    m, n = len(nums1), len(nums2)
+    total = m + n
+    half = total // 2                    # size of the combined left half
+
+    low, high = 0, m
+    while low &lt;= high:
+        i = low + (high - low) // 2      # take i elements from nums1
+        j = half - i                     # the rest of the left half from nums2
+
+        left1  = nums1[i - 1] if i &gt; 0 else float('-inf')
+        right1 = nums1[i]     if i &lt; m else float('inf')
+        left2  = nums2[j - 1] if j &gt; 0 else float('-inf')
+        right2 = nums2[j]     if j &lt; n else float('inf')
+
+        if left1 &lt;= right2 and left2 &lt;= right1:      # correct partition found
+            if total % 2:                            # odd total -&gt; single middle
+                return min(right1, right2)
+            return (max(left1, left2) + min(right1, right2)) / 2
+        elif left1 &gt; right2:                          # took too many from nums1
+            high = i - 1
+        else:                                         # took too few from nums1
+            low = i + 1</code></pre>
+    </div>
+
+    <p class="text-sm text-ghmuted mb-4"><span class="text-ghtext font-semibold">Key parts:</span> the search variable is an <em>index</em> (the partition <span class="font-mono">i</span>), not a value, but the spirit is identical — a monotonic condition (<span class="font-mono">left1 &lt;= right2</span>) tells you which way to move. The sentinels are what make the four edge cases collapse into one clean check.</p>
+
+    <div class="flex flex-wrap gap-3 text-sm">
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Time:</span> <span class="font-mono text-ghsuccess">O(log(min(m, n)))</span></span>
+      <span class="bg-ghbg border border-ghborder rounded-lg px-3 py-1.5"><span class="text-ghmuted">Space:</span> <span class="font-mono text-ghsuccess">O(1)</span></span>
+    </div>
+  </div>
+
+  <div class="reveal border-l-4 border-ghwarning bg-ghwarning/5 rounded-r-xl p-5">
+    <p class="font-bold text-ghwarning mb-2">⚠️ The nuance: pick the right search space — value vs. index</p>
+    <p class="text-sm text-ghtext leading-relaxed">The whole family hinges on <span class="text-ghtext font-semibold">what you binary search over</span>. When elements live in a value range you can count against (matrix, multiplication table), search the <span class="font-mono">value</span> and count "&lt;= mid". When the data is already two sorted lists, search the <span class="font-mono">partition index</span> instead — counting is implicit in where you cut. Both are k-th-smallest problems; choosing the wrong search space is what makes them feel impossible. Also watch your loop form: value-space counting uses <span class="font-mono">low &lt; high</span> with <span class="font-mono">high = mid</span> (converge to a boundary), while the partition search uses <span class="font-mono">low &lt;= high</span> because it returns from <em>inside</em> the loop the moment the cut is valid.</p>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- SECTION · Summary Table                                        -->
+<!-- ============================================================= -->
+<section id="summary" class="anchor-target max-w-6xl mx-auto px-4 md:px-6 py-16 border-t border-ghborder">
+  <div class="reveal mb-8">
+    <div class="text-xs font-mono text-ghmuted mb-1">THE BIG PICTURE</div>
+    <h2 class="text-3xl md:text-4xl font-extrabold text-ghtext">All six sub-patterns at a glance</h2>
+    <p class="lead mt-2 max-w-3xl">Every binary search variant is the same skeleton — a shrinking window and a "which half?" decision. What changes is the <span class="text-ghtext">search space</span> and the <span class="text-ghtext">rule</span> that moves the pointers. Use this table to pattern-match a new problem in seconds.</p>
+  </div>
+
+  <div class="reveal overflow-x-auto rounded-xl border border-ghborder">
+    <table class="gh">
+      <thead>
+        <tr>
+          <th>Sub-Pattern</th>
+          <th>Search Space / Pointer Movement</th>
+          <th>Typical Data Structure</th>
+          <th>Time</th>
+          <th>Space</th>
+          <th>Key Recognition Cues</th>
+          <th>Classic LeetCode</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="whitespace-nowrap"><span class="text-ghtext font-semibold">01 · Classic Search</span></td>
+          <td>Index range <code>[low, high]</code>; discard the half that can't contain the target.</td>
+          <td>Sorted array / list</td>
+          <td class="font-mono text-ghsuccess whitespace-nowrap">O(log n)</td>
+          <td class="font-mono text-ghsuccess">O(1)</td>
+          <td>Sorted data; find an exact value or its insert position.</td>
+          <td class="whitespace-nowrap">704, 35</td>
+        </tr>
+        <tr>
+          <td class="whitespace-nowrap"><span class="text-ghtext font-semibold">02 · First / Last &amp; Bounds</span></td>
+          <td>Index range; on a match keep going (left for first, right for last) instead of stopping.</td>
+          <td>Sorted array with duplicates</td>
+          <td class="font-mono text-ghsuccess whitespace-nowrap">O(log n)</td>
+          <td class="font-mono text-ghsuccess">O(1)</td>
+          <td>"First/last occurrence", counts, ranges, lower/upper bound.</td>
+          <td class="whitespace-nowrap">34, 278</td>
+        </tr>
+        <tr>
+          <td class="whitespace-nowrap"><span class="text-ghtext font-semibold">03 · Search on the Answer</span></td>
+          <td>Range of possible <em>answers</em>; move on a yes/no feasibility predicate.</td>
+          <td>Monotonic predicate over a numeric range</td>
+          <td class="font-mono text-ghsuccess whitespace-nowrap">O(n log R)</td>
+          <td class="font-mono text-ghsuccess">O(1)</td>
+          <td>"Minimum/maximum X such that…"; answer is checkable, not indexable.</td>
+          <td class="whitespace-nowrap">875, 1011</td>
+        </tr>
+        <tr>
+          <td class="whitespace-nowrap"><span class="text-ghtext font-semibold">04 · Rotated Array</span></td>
+          <td>Index range; each step decides which half is sorted, then whether the target is inside it.</td>
+          <td>Rotated sorted array</td>
+          <td class="font-mono text-ghsuccess whitespace-nowrap">O(log n)</td>
+          <td class="font-mono text-ghsuccess">O(1)</td>
+          <td>Sorted-then-rotated; find a value or the pivot/minimum.</td>
+          <td class="whitespace-nowrap">33, 153</td>
+        </tr>
+        <tr>
+          <td class="whitespace-nowrap"><span class="text-ghtext font-semibold">05 · Find Peak</span></td>
+          <td>Index range; follow the local slope <code>nums[mid]</code> vs <code>nums[mid+1]</code> uphill.</td>
+          <td>Unsorted but unimodal / bitonic array</td>
+          <td class="font-mono text-ghsuccess whitespace-nowrap">O(log n)</td>
+          <td class="font-mono text-ghsuccess">O(1)</td>
+          <td>"Any peak / turning point" in O(log n) though data isn't sorted.</td>
+          <td class="whitespace-nowrap">162, 852</td>
+        </tr>
+        <tr>
+          <td class="whitespace-nowrap"><span class="text-ghtext font-semibold">06 · Kth Smallest</span></td>
+          <td>Range of <em>values</em> (or a partition index); move on a counting predicate "how many &lt;= mid".</td>
+          <td>Sorted matrix / two sorted arrays</td>
+          <td class="font-mono text-ghsuccess whitespace-nowrap">O(n log R)</td>
+          <td class="font-mono text-ghsuccess">O(1)</td>
+          <td>"k-th smallest/largest" or median where sorting all is too slow.</td>
+          <td class="whitespace-nowrap">378, 4</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="reveal text-xs text-ghmuted mt-3">R = size of the value/answer range being searched. Space excludes the input itself. Scroll the table sideways on smaller screens.</p>
+</section>
+
+<!-- ============================================================= -->
+<!-- SECTION · Practice Problems                                    -->
+<!-- ============================================================= -->
+<section id="practice" class="anchor-target max-w-6xl mx-auto px-4 md:px-6 py-16 border-t border-ghborder">
+  <div class="reveal mb-8">
+    <div class="text-xs font-mono text-ghmuted mb-1">PUT IT INTO REPS</div>
+    <h2 class="text-3xl md:text-4xl font-extrabold text-ghtext">Practice problems by sub-pattern</h2>
+    <p class="lead mt-2 max-w-3xl">Recognition is a muscle. Work these in order within each group — the difficulty climbs, but every problem reuses the same template you just learned. Links open on LeetCode.</p>
+    <div class="flex flex-wrap gap-2 mt-4 text-xs font-bold">
+      <span class="px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+      <span class="px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+      <span class="px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+    </div>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6">
+
+    <!-- Group 1 -->
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-5">
+      <h3 class="font-bold text-ghtext mb-3 flex items-center gap-2"><span>🎯</span> 01 · Classic Binary Search</h3>
+      <div class="divide-y divide-ghborder/60">
+        <a href="https://leetcode.com/problems/binary-search/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">704 · Binary Search</span><span class="block text-sm text-ghmuted">The textbook template — find a target in a sorted array.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/search-insert-position/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">35 · Search Insert Position</span><span class="block text-sm text-ghmuted">Return where a target is or would be inserted — lower bound.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/guess-number-higher-or-lower/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">374 · Guess Number Higher or Lower</span><span class="block text-sm text-ghmuted">Binary search driven by an API's high/low feedback.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-smallest-letter-greater-than-target/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">744 · Smallest Letter Greater Than Target</span><span class="block text-sm text-ghmuted">Upper bound with wrap-around — strict "greater than".</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/sqrtx/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">69 · Sqrt(x)</span><span class="block text-sm text-ghmuted">Your first taste of searching a numeric answer range.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/valid-perfect-square/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">367 · Valid Perfect Square</span><span class="block text-sm text-ghmuted">Search 1..x for an exact square root without floats.</span></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 2 -->
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-5">
+      <h3 class="font-bold text-ghtext mb-3 flex items-center gap-2"><span>📍</span> 02 · First / Last &amp; Bounds</h3>
+      <div class="divide-y divide-ghborder/60">
+        <a href="https://leetcode.com/problems/first-bad-version/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghsuccess/15 text-ghsuccess border border-ghsuccess/40">EASY</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">278 · First Bad Version</span><span class="block text-sm text-ghmuted">Find the first True in a False…True boolean sequence.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-first-and-last-position-of-element-in-sorted-array/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">34 · First and Last Position</span><span class="block text-sm text-ghmuted">Two bound searches to bracket a value's full range.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/single-element-in-a-sorted-array/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">540 · Single Element in a Sorted Array</span><span class="block text-sm text-ghmuted">Use index parity as the "which half" signal.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-k-closest-elements/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">658 · Find K Closest Elements</span><span class="block text-sm text-ghmuted">Binary search the best left endpoint of a k-window.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/h-index-ii/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">275 · H-Index II</span><span class="block text-sm text-ghmuted">Bound search on a sorted citations array.</span></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 3 -->
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-5">
+      <h3 class="font-bold text-ghtext mb-3 flex items-center gap-2"><span>🎚️</span> 03 · Search on the Answer</h3>
+      <div class="divide-y divide-ghborder/60">
+        <a href="https://leetcode.com/problems/koko-eating-bananas/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">875 · Koko Eating Bananas</span><span class="block text-sm text-ghmuted">Smallest eating speed that finishes in time — classic.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/capacity-to-ship-packages-within-d-days/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">1011 · Capacity to Ship Packages</span><span class="block text-sm text-ghmuted">Minimum capacity to ship within D days — greedy predicate.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-the-smallest-divisor-given-a-threshold/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">1283 · Smallest Divisor Given a Threshold</span><span class="block text-sm text-ghmuted">Same shape as Koko with a division-sum predicate.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/minimum-number-of-days-to-make-m-bouquets/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">1482 · Min Days to Make m Bouquets</span><span class="block text-sm text-ghmuted">Search the day count; feasibility scans the garden.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/split-array-largest-sum/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">410 · Split Array Largest Sum</span><span class="block text-sm text-ghmuted">Minimize the largest subarray sum — the canonical hard variant.</span></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 4 -->
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-5">
+      <h3 class="font-bold text-ghtext mb-3 flex items-center gap-2"><span>🔄</span> 04 · Rotated Sorted Array</h3>
+      <div class="divide-y divide-ghborder/60">
+        <a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">153 · Find Minimum in Rotated Array</span><span class="block text-sm text-ghmuted">Locate the pivot by comparing mid to the right end.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/search-in-rotated-sorted-array/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">33 · Search in Rotated Sorted Array</span><span class="block text-sm text-ghmuted">Decide which half is sorted, then whether the target's inside.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/search-in-rotated-sorted-array-ii/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">81 · Search in Rotated Array II</span><span class="block text-sm text-ghmuted">Duplicates force an O(n) worst case — handle the tie.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-minimum-in-rotated-sorted-array-ii/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">154 · Find Minimum in Rotated Array II</span><span class="block text-sm text-ghmuted">Pivot search when duplicates blur the boundaries.</span></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 5 -->
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-5">
+      <h3 class="font-bold text-ghtext mb-3 flex items-center gap-2"><span>⛰️</span> 05 · Find Peak Element</h3>
+      <div class="divide-y divide-ghborder/60">
+        <a href="https://leetcode.com/problems/peak-index-in-a-mountain-array/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">852 · Peak Index in a Mountain Array</span><span class="block text-sm text-ghmuted">The gentlest peak problem — a guaranteed single summit.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-peak-element/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">162 · Find Peak Element</span><span class="block text-sm text-ghmuted">Any peak in an unsorted array via the slope test.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-in-mountain-array/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">1095 · Find in Mountain Array</span><span class="block text-sm text-ghmuted">Find the peak, then binary search each slope separately.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-a-peak-element-ii/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">1901 · Find a Peak Element II</span><span class="block text-sm text-ghmuted">Slope logic lifted into 2D — binary search on columns.</span></span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Group 6 -->
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-5">
+      <h3 class="font-bold text-ghtext mb-3 flex items-center gap-2"><span>🔢</span> 06 · Kth Smallest Element</h3>
+      <div class="divide-y divide-ghborder/60">
+        <a href="https://leetcode.com/problems/kth-smallest-element-in-a-sorted-matrix/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">378 · Kth Smallest in a Sorted Matrix</span><span class="block text-sm text-ghmuted">Search values; count with a staircase walk.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/ugly-number-iii/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-ghwarning/15 text-ghwarning border border-ghwarning/40">MEDIUM</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">1201 · Ugly Number III</span><span class="block text-sm text-ghmuted">Count multiples via inclusion–exclusion inside the search.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/kth-smallest-number-in-multiplication-table/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">668 · Kth Smallest in Multiplication Table</span><span class="block text-sm text-ghmuted">Never build the table — count "&lt;= x" row by row.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/find-k-th-smallest-pair-distance/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">719 · Find K-th Smallest Pair Distance</span><span class="block text-sm text-ghmuted">Search the distance; count pairs with a sliding window.</span></span>
+        </a>
+        <a href="https://leetcode.com/problems/median-of-two-sorted-arrays/" target="_blank" rel="noopener" class="flex items-start gap-3 py-2.5 group">
+          <span class="inline-block w-16 shrink-0 text-center text-xs font-bold px-2 py-0.5 rounded-full bg-red-500/15 text-red-400 border border-red-500/40">HARD</span>
+          <span class="min-w-0"><span class="text-ghtext font-medium group-hover:text-ghaccent transition-colors">4 · Median of Two Sorted Arrays</span><span class="block text-sm text-ghmuted">Binary search the partition of the shorter array.</span></span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- SECTION · Key Takeaways / Cheat Sheet                          -->
+<!-- ============================================================= -->
+<section id="cheatsheet" class="anchor-target max-w-5xl mx-auto px-4 md:px-6 py-16 border-t border-ghborder">
+  <div class="reveal mb-8">
+    <div class="text-xs font-mono text-ghmuted mb-1">MEMORIZE THIS</div>
+    <h2 class="text-3xl md:text-4xl font-extrabold text-ghtext">Key takeaways &amp; the one template to remember</h2>
+    <p class="lead mt-2 max-w-3xl">Forget memorizing six algorithms. Internalize one robust template and the single question that powers every variant.</p>
+  </div>
+
+  <div class="grid md:grid-cols-2 gap-6 mb-8">
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+      <h3 class="font-bold text-ghtext mb-3">🧭 The mental checklist</h3>
+      <ol class="list-decimal list-inside space-y-2 text-sm text-ghmuted marker:text-ghaccent marker:font-bold">
+        <li><span class="text-ghtext">What is my search space?</span> An index range, a value range, or a partition point.</li>
+        <li><span class="text-ghtext">Is there monotonicity?</span> There must be a point where the answer flips false&rarr;true (or the array's order lets you discard a half).</li>
+        <li><span class="text-ghtext">What is my "which half?" test?</span> A comparison or predicate you can evaluate at <span class="font-mono">mid</span> in O(1)–O(n).</li>
+        <li><span class="text-ghtext">Which boundary do I want?</span> First true, last true, exact match — this decides <span class="font-mono">low &lt; high</span> vs <span class="font-mono">low &lt;= high</span>.</li>
+        <li><span class="text-ghtext">Does the loop shrink every step?</span> Guarantee progress so you never loop forever.</li>
+      </ol>
+    </div>
+    <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+      <h3 class="font-bold text-ghtext mb-3">💡 Truths that prevent bugs</h3>
+      <ul class="space-y-2 text-sm text-ghmuted">
+        <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Always use <span class="font-mono">mid = low + (high - low) // 2</span> to avoid overflow habits and bias toward the left.</li>
+        <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Binary search needs <span class="text-ghtext">monotonicity</span>, not a sorted array — a peak or a predicate counts.</li>
+        <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> If you <span class="font-mono">return</span> inside the loop, use <span class="font-mono">low &lt;= high</span>; if you converge to one survivor, use <span class="font-mono">low &lt; high</span>.</li>
+        <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> Pair <span class="font-mono">low = mid + 1</span> with <span class="font-mono">high = mid</span> (never both <span class="font-mono">mid</span>) to keep the window shrinking.</li>
+        <li class="flex gap-2"><span class="text-ghsuccess mt-0.5">✓</span> When maximizing with <span class="font-mono">low = mid</span>, use upper-mid <span class="font-mono">(high - low + 1) // 2</span> to dodge infinite loops.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="reveal bg-ghsurface border border-ghborder rounded-xl p-6">
+    <h3 class="font-bold text-ghtext mb-1">📌 The universal boundary template</h3>
+    <p class="text-sm text-ghmuted mb-4">This "find the first value where a condition becomes true" shape solves Sub-Patterns 01–03 and 06 with only the predicate and bounds changed. Master it and the rest are variations.</p>
+    <div class="code-block">
+      <button class="copy-btn">Copy</button>
+      <pre><code class="language-python"># Find the FIRST index/value where condition(x) is True.
+# The search space must be monotonic: False, False, ..., False, True, True, ...
+def binary_search(low, high):
+    # 'high' is inclusive here; use range endpoints that fit the problem.
+    while low &lt; high:                 # converge until one candidate remains
+        mid = low + (high - low) // 2 # left-biased midpoint, overflow-safe
+        if condition(mid):            # mid satisfies the goal...
+            high = mid                # ...so it might be the answer; keep it, search left
+        else:
+            low = mid + 1             # mid fails; the answer is strictly to the right
+    return low                        # low == high == first index/value that is True
+
+# ---- Adapting the template ----
+# Classic search (LC 704): condition = (nums[mid] &gt;= target), then verify nums[low] == target.
+# Lower bound / insert (LC 35): condition = (nums[mid] &gt;= target).
+# Upper bound: condition = (nums[mid] &gt; target).
+# Search on the answer (LC 875, 1011): condition = feasible(mid); low/high span the answer range.
+# Kth smallest (LC 378): condition = (count_less_equal(mid) &gt;= k); low/high span the value range.
+
+# ---- Exact-match variant (when you return from inside the loop) ----
+def binary_search_exact(nums, target):
+    low, high = 0, len(nums) - 1
+    while low &lt;= high:                # note: &lt;= because we return on a hit
+        mid = low + (high - low) // 2
+        if nums[mid] == target:
+            return mid
+        elif nums[mid] &lt; target:
+            low = mid + 1
+        else:
+            high = mid - 1
+    return -1                          # target not present</code></pre>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================= -->
+<!-- FOOTER                                                         -->
+<!-- ============================================================= -->
+<footer class="border-t border-ghborder mt-8">
+  <div class="max-w-5xl mx-auto px-4 md:px-6 py-12 text-center">
+    <div class="inline-flex items-center gap-2 text-ghtext font-bold mb-3">
+      <span class="text-ghaccent text-xl">&#9670;</span> Binary Search Mastery
+    </div>
+    <p class="text-ghmuted max-w-2xl mx-auto leading-relaxed">You now have the whole map: six sub-patterns, one shared skeleton, and a single question — <span class="text-ghtext">"which half can I throw away?"</span> The leap from O(n) to O(log n) stops feeling like a trick and starts feeling like a reflex. Pick a problem above and write the template from memory today.</p>
+    <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 mt-6 text-sm">
+      <a href="#top" class="text-ghaccent hover:underline">Back to top &uarr;</a>
+      <a href="#patterns" class="text-ghaccent hover:underline">The six patterns</a>
+      <a href="#demo" class="text-ghaccent hover:underline">Live demo</a>
+      <a href="#cheatsheet" class="text-ghaccent hover:underline">Cheat sheet</a>
+    </div>
+    <p class="text-xs text-ghmuted mt-8">Built as a study companion for the binary search pattern in DSA with Python. Keep practicing, keep halving. 🚀</p>
+  </div>
+</footer>
+
+<!-- ============================================================= -->
+<!-- SCRIPTS                                                        -->
+<!-- ============================================================= -->
+<script>
+  // 1) Syntax highlighting
+  if (window.hljs) {
+    document.querySelectorAll('pre code').forEach(function (block) {
+      window.hljs.highlightElement(block);
+    });
+  }
+
+  // 2) Copy-to-clipboard for every code block
+  document.querySelectorAll('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var codeEl = btn.parentElement.querySelector('code');
+      if (!codeEl) return;
+      var text = codeEl.innerText;
+      var done = function () {
+        var original = 'Copy';
+        btn.textContent = 'Copied';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text, done); });
+      } else {
+        fallbackCopy(text, done);
+      }
+    });
+  });
+
+  function fallbackCopy(text, cb) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    if (cb) cb();
+  }
+
+  // 3) Reveal-on-scroll
+  (function () {
+    var els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('visible'); });
+      return;
+    }
+    var obs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(function (el) { obs.observe(el); });
+  })();
+</script>
+
+</body>
+</html>
