@@ -8,3 +8,7 @@ Interactive guides for mastering algorithmic patterns with clean Python implemen
 
 - [Two Pointers Pattern](two-pointers.html)
 - [Binary Search Pattern](binary-search-mastery.html)
+
+## License
+
+MIT License — see [LICENSE](LICENSE) for details.
